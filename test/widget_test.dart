@@ -1,30 +1,37 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
+import 'package:censo_animal/data/registros_repository.dart';
 import 'package:censo_animal/main.dart';
+import 'package:censo_animal/models/registro_animal.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Tela inicial mostra o total e o botão de cadastro',
+      (tester) async {
+    final repo = RegistrosRepository();
+    await tester.pumpWidget(CensoAnimalApp(repo: repo));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('${repo.total}'), findsOneWidget);
+    expect(find.text('Cadastrar animal'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  test('Adicionar registro aumenta o total e conta por bairro', () {
+    final repo = RegistrosRepository();
+    final antes = repo.total;
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    repo.adicionar(RegistroAnimal(
+      id: 'teste',
+      especie: Especie.gato,
+      porte: Porte.pequeno,
+      sexo: Sexo.femea,
+      cor: 'Preta',
+      saude: EstadoSaude.bom,
+      tutor: SituacaoTutor.semTutor,
+      bairro: 'Trianon',
+      dataHora: DateTime(2026, 12, 14),
+    ));
+
+    expect(repo.total, antes + 1);
+    expect(repo.registros.first.id, 'teste');
+    expect(repo.totaisPorBairro.any((b) => b.key == 'Trianon'), isTrue);
   });
 }

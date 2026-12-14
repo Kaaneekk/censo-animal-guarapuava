@@ -1,0 +1,117 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../data/registros_repository.dart';
+import '../models/registro_animal.dart';
+import 'cadastro_screen.dart';
+import 'lista_screen.dart';
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key, required this.repo});
+
+  final RegistrosRepository repo;
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Censo Animal Guarapuava')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => CadastroScreen(repo: repo)),
+        ),
+        icon: const Icon(Icons.add_a_photo),
+        label: const Text('Cadastrar animal'),
+      ),
+      body: ListenableBuilder(
+        listenable: repo,
+        builder: (context, _) {
+          final bairros = repo.totaisPorBairro;
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+            children: [
+              Card(
+                color: cores.primaryContainer,
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    children: [
+                      Text('${repo.total}',
+                          style: Theme.of(context).textTheme.displayMedium),
+                      const Text('animais registrados'),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  _Contador(
+                      rotulo: 'Cães',
+                      valor: repo.contarEspecie(Especie.cao),
+                      icone: Icons.pets),
+                  _Contador(
+                      rotulo: 'Gatos',
+                      valor: repo.contarEspecie(Especie.gato),
+                      icone: Icons.cruelty_free),
+                  _Contador(
+                      rotulo: 'Sem tutor',
+                      valor: repo.contarTutor(SituacaoTutor.semTutor),
+                      icone: Icons.home_outlined),
+                ],
+              ),
+              const SizedBox(height: 24),
+              Text('Por bairro',
+                  style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 8),
+              for (final b in bairros)
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.location_on_outlined),
+                  title: Text(b.key),
+                  trailing: Text('${b.value}',
+                      style: Theme.of(context).textTheme.titleMedium),
+                ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => ListaScreen(repo: repo)),
+                ),
+                icon: const Icon(Icons.list),
+                label: const Text('Ver todos os registros'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Contador extends StatelessWidget {
+  const _Contador(
+      {required this.rotulo, required this.valor, required this.icone});
+
+  final String rotulo;
+  final int valor;
+  final IconData icone;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Column(
+            children: [
+              Icon(icone),
+              const SizedBox(height: 4),
+              Text('$valor', style: Theme.of(context).textTheme.titleLarge),
+              Text(rotulo),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

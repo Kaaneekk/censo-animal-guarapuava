@@ -14,3 +14,13 @@ Serve de base para a ficha de frequência e para o relatório final.
 - Criação do repositório público no GitHub (Kaaneekk/censo-animal-guarapuava) e primeiro push.
 
 **Próximos passos:** enviar as perguntas de requisitos ao prof. Helton; montar a estrutura de pastas e o protótipo das telas.
+
+## 14/12/2026
+- Protótipo das telas com dados de exemplo (ainda sem banco de dados):
+  - Tela inicial: total de animais, cães, gatos, sem tutor e totais por bairro.
+  - Cadastro: bairro, espécie, porte, sexo, cor, tutor, saúde e observações, com validação.
+  - Lista de registros, do mais recente para o mais antigo.
+- Organização do código em `models/` (dados do animal), `data/` (repositório em memória) e `screens/` (telas).
+- Testes automáticos da tela inicial e do repositório (`flutter test`).
+
+**Próximos passos:** ajustar os campos com as respostas do prof. Helton; foto pela câmera e GPS.

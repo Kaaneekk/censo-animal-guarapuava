@@ -1,0 +1,88 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/registro_animal.dart';
+
+/// Guarda os registros em memória (protótipo).
+/// Em janeiro será trocado pelo Cloud Firestore, com funcionamento offline.
+class RegistrosRepository extends ChangeNotifier {
+  RegistrosRepository() {
+    _registros.addAll(_exemplos());
+  }
+
+  /// Lista de exemplo. A lista oficial virá do mapa de bairros da comissão.
+  static const bairros = [
+    'Centro',
+    'Batel',
+    'Trianon',
+    'Santa Cruz',
+    'Primavera',
+    'Boqueirão',
+    'Morro Alto',
+    'Vila Carli',
+    'Bonsucesso',
+    'Industrial',
+  ];
+
+  final List<RegistroAnimal> _registros = [];
+
+  /// Mais recentes primeiro.
+  List<RegistroAnimal> get registros => List.unmodifiable(_registros);
+
+  int get total => _registros.length;
+
+  int contarEspecie(Especie especie) =>
+      _registros.where((r) => r.especie == especie).length;
+
+  int contarTutor(SituacaoTutor tutor) =>
+      _registros.where((r) => r.tutor == tutor).length;
+
+  /// Totais por bairro, do maior para o menor.
+  List<MapEntry<String, int>> get totaisPorBairro {
+    final mapa = <String, int>{};
+    for (final r in _registros) {
+      mapa[r.bairro] = (mapa[r.bairro] ?? 0) + 1;
+    }
+    final lista = mapa.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return lista;
+  }
+
+  void adicionar(RegistroAnimal registro) {
+    _registros.insert(0, registro);
+    notifyListeners();
+  }
+
+  String novoId() => DateTime.now().microsecondsSinceEpoch.toString();
+
+  static List<RegistroAnimal> _exemplos() {
+    final agora = DateTime.now();
+    RegistroAnimal r(int i, Especie e, Porte p, Sexo s, String cor,
+            EstadoSaude saude, SituacaoTutor t, String bairro) =>
+        RegistroAnimal(
+          id: 'exemplo-$i',
+          especie: e,
+          porte: p,
+          sexo: s,
+          cor: cor,
+          saude: saude,
+          tutor: t,
+          bairro: bairro,
+          dataHora: agora.subtract(Duration(hours: i * 3)),
+        );
+
+    return [
+      r(1, Especie.cao, Porte.medio, Sexo.macho, 'Caramelo', EstadoSaude.bom,
+          SituacaoTutor.semTutor, 'Centro'),
+      r(2, Especie.cao, Porte.grande, Sexo.femea, 'Preta', EstadoSaude.regular,
+          SituacaoTutor.comTutor, 'Batel'),
+      r(3, Especie.gato, Porte.pequeno, Sexo.naoIdentificado, 'Rajado',
+          EstadoSaude.bom, SituacaoTutor.naoSei, 'Centro'),
+      r(4, Especie.cao, Porte.pequeno, Sexo.femea, 'Branca e marrom',
+          EstadoSaude.ruim, SituacaoTutor.semTutor, 'Primavera'),
+      r(5, Especie.cao, Porte.medio, Sexo.macho, 'Caramelo', EstadoSaude.bom,
+          SituacaoTutor.comTutor, 'Santa Cruz'),
+      r(6, Especie.gato, Porte.pequeno, Sexo.femea, 'Frajola', EstadoSaude.bom,
+          SituacaoTutor.semTutor, 'Centro'),
+    ];
+  }
+}

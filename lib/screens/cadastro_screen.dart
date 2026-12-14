@@ -1,0 +1,207 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../data/registros_repository.dart';
+import '../models/registro_animal.dart';
+
+class CadastroScreen extends StatefulWidget {
+  const CadastroScreen({super.key, required this.repo});
+
+  final RegistrosRepository repo;
+
+  @override
+  State<CadastroScreen> createState() => _CadastroScreenState();
+}
+
+class _CadastroScreenState extends State<CadastroScreen> {
+  final _form = GlobalKey<FormState>();
+  final _cor = TextEditingController();
+  final _observacao = TextEditingController();
+
+  Especie _especie = Especie.cao;
+  Porte _porte = Porte.medio;
+  Sexo _sexo = Sexo.naoIdentificado;
+  SituacaoTutor _tutor = SituacaoTutor.naoSei;
+  EstadoSaude _saude = EstadoSaude.bom;
+  String? _bairro;
+
+  @override
+  void dispose() {
+    _cor.dispose();
+    _observacao.dispose();
+    super.dispose();
+  }
+
+  void _salvar() {
+    if (!_form.currentState!.validate()) return;
+
+    widget.repo.adicionar(RegistroAnimal(
+      id: widget.repo.novoId(),
+      especie: _especie,
+      porte: _porte,
+      sexo: _sexo,
+      cor: _cor.text.trim(),
+      saude: _saude,
+      tutor: _tutor,
+      bairro: _bairro!,
+      dataHora: DateTime.now(),
+      observacao: _observacao.text.trim(),
+    ));
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${_especie.rotulo} registrado no bairro $_bairro')),
+    );
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Cadastrar animal')),
+      body: Form(
+        key: _form,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            // Foto: será ligada à câmera do celular na próxima etapa.
+            Container(
+              height: 180,
+              decoration: BoxDecoration(
+                color: cores.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.photo_camera_outlined, size: 48),
+                  SizedBox(height: 8),
+                  Text('Foto do animal (em breve)'),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Bairro: depois virá automático pelo GPS.
+            DropdownButtonFormField<String>(
+              initialValue: _bairro,
+              decoration: const InputDecoration(
+                labelText: 'Bairro',
+                helperText: 'Depois será preenchido pelo GPS',
+                prefixIcon: Icon(Icons.location_on_outlined),
+                border: OutlineInputBorder(),
+              ),
+              items: [
+                for (final b in RegistrosRepository.bairros)
+                  DropdownMenuItem(value: b, child: Text(b)),
+              ],
+              onChanged: (v) => setState(() => _bairro = v),
+              validator: (v) => v == null ? 'Escolha o bairro' : null,
+            ),
+            const SizedBox(height: 20),
+
+            const _Titulo('Espécie'),
+            SegmentedButton<Especie>(
+              segments: [
+                for (final e in Especie.values)
+                  ButtonSegment(value: e, label: Text(e.rotulo)),
+              ],
+              selected: {_especie},
+              onSelectionChanged: (s) => setState(() => _especie = s.first),
+            ),
+            const SizedBox(height: 16),
+
+            const _Titulo('Porte'),
+            SegmentedButton<Porte>(
+              segments: [
+                for (final p in Porte.values)
+                  ButtonSegment(value: p, label: Text(p.rotulo)),
+              ],
+              selected: {_porte},
+              onSelectionChanged: (s) => setState(() => _porte = s.first),
+            ),
+            const SizedBox(height: 16),
+
+            const _Titulo('Sexo'),
+            SegmentedButton<Sexo>(
+              segments: [
+                for (final s in Sexo.values)
+                  ButtonSegment(value: s, label: Text(s.rotulo)),
+              ],
+              selected: {_sexo},
+              onSelectionChanged: (s) => setState(() => _sexo = s.first),
+            ),
+            const SizedBox(height: 20),
+
+            TextFormField(
+              controller: _cor,
+              decoration: const InputDecoration(
+                labelText: 'Cor / pelagem',
+                hintText: 'Ex.: caramelo, preto, rajado',
+                border: OutlineInputBorder(),
+              ),
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Informe a cor' : null,
+            ),
+            const SizedBox(height: 16),
+
+            DropdownButtonFormField<SituacaoTutor>(
+              initialValue: _tutor,
+              decoration: const InputDecoration(
+                labelText: 'Tem tutor?',
+                border: OutlineInputBorder(),
+              ),
+              items: [
+                for (final t in SituacaoTutor.values)
+                  DropdownMenuItem(value: t, child: Text(t.rotulo)),
+              ],
+              onChanged: (v) => setState(() => _tutor = v!),
+            ),
+            const SizedBox(height: 16),
+
+            DropdownButtonFormField<EstadoSaude>(
+              initialValue: _saude,
+              decoration: const InputDecoration(
+                labelText: 'Estado de saúde',
+                border: OutlineInputBorder(),
+              ),
+              items: [
+                for (final s in EstadoSaude.values)
+                  DropdownMenuItem(value: s, child: Text(s.rotulo)),
+              ],
+              onChanged: (v) => setState(() => _saude = v!),
+            ),
+            const SizedBox(height: 16),
+
+            TextFormField(
+              controller: _observacao,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                labelText: 'Observações (opcional)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            FilledButton.icon(
+              onPressed: _salvar,
+              icon: const Icon(Icons.check),
+              label: const Text('Salvar registro'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Titulo extends StatelessWidget {
+  const _Titulo(this.texto);
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(texto, style: Theme.of(context).textTheme.titleSmall),
+      );
+}
