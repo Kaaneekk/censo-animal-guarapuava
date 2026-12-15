@@ -27,6 +27,15 @@ enum Sexo {
   final String rotulo;
 }
 
+enum Castrado {
+  sim('Sim'),
+  nao('Não'),
+  naoSei('Não sei');
+
+  const Castrado(this.rotulo);
+  final String rotulo;
+}
+
 /// O caso mais difícil do censo: animal que tem casa mas vive solto na rua.
 enum SituacaoTutor {
   semTutor('Sem tutor'),
@@ -52,6 +61,7 @@ class RegistroAnimal {
     required this.especie,
     required this.porte,
     required this.sexo,
+    required this.castrado,
     required this.cor,
     required this.saude,
     required this.tutor,
@@ -64,6 +74,7 @@ class RegistroAnimal {
   final Especie especie;
   final Porte porte;
   final Sexo sexo;
+  final Castrado castrado;
   final String cor;
   final EstadoSaude saude;
   final SituacaoTutor tutor;

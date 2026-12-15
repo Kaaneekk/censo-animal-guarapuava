@@ -31,7 +31,9 @@ class ListaScreen extends StatelessWidget {
                 ),
                 title: Text('${r.especie.rotulo} · ${r.porte.rotulo} · ${r.cor}'),
                 subtitle: Text(
-                    '${r.bairro} · ${r.tutor.rotulo}\n${_formatarData(r.dataHora)}'),
+                    '${r.bairro} · ${r.tutor.rotulo}'
+                    '${r.castrado == Castrado.sim ? ' · Castrado' : ''}'
+                    '\n${_formatarData(r.dataHora)}'),
                 isThreeLine: true,
                 trailing: r.saude == EstadoSaude.ruim
                     ? Icon(Icons.healing,

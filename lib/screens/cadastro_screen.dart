@@ -20,6 +20,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
   Especie _especie = Especie.cao;
   Porte _porte = Porte.medio;
   Sexo _sexo = Sexo.naoIdentificado;
+  Castrado _castrado = Castrado.naoSei;
   SituacaoTutor _tutor = SituacaoTutor.naoSei;
   EstadoSaude _saude = EstadoSaude.bom;
   String? _bairro;
@@ -39,6 +40,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
       especie: _especie,
       porte: _porte,
       sexo: _sexo,
+      castrado: _castrado,
       cor: _cor.text.trim(),
       saude: _saude,
       tutor: _tutor,
@@ -130,6 +132,17 @@ class _CadastroScreenState extends State<CadastroScreen> {
               ],
               selected: {_sexo},
               onSelectionChanged: (s) => setState(() => _sexo = s.first),
+            ),
+            const SizedBox(height: 16),
+
+            const _Titulo('Castrado?'),
+            SegmentedButton<Castrado>(
+              segments: [
+                for (final c in Castrado.values)
+                  ButtonSegment(value: c, label: Text(c.rotulo)),
+              ],
+              selected: {_castrado},
+              onSelectionChanged: (s) => setState(() => _castrado = s.first),
             ),
             const SizedBox(height: 20),
 

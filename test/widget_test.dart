@@ -23,6 +23,7 @@ void main() {
       especie: Especie.gato,
       porte: Porte.pequeno,
       sexo: Sexo.femea,
+      castrado: Castrado.sim,
       cor: 'Preta',
       saude: EstadoSaude.bom,
       tutor: SituacaoTutor.semTutor,

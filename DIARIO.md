@@ -22,5 +22,7 @@ Serve de base para a ficha de frequência e para o relatório final.
   - Lista de registros, do mais recente para o mais antigo.
 - Organização do código em `models/` (dados do animal), `data/` (repositório em memória) e `screens/` (telas).
 - Testes automáticos da tela inicial e do repositório (`flutter test`).
+- Validação do protótipo: `flutter analyze` sem problemas, 2 testes passando e app rodando no Chrome.
+- Novo campo **Castrado?** (Sim / Não / Não sei) no modelo, no cadastro e na lista; exemplos e teste atualizados.
 
 **Próximos passos:** ajustar os campos com as respostas do prof. Helton; foto pela câmera e GPS.
