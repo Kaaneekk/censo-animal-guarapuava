@@ -1,6 +1,8 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/registro_animal.dart';
+import '../widgets/icone_especie.dart';
 
 /// Mostra todos os dados de um animal registrado.
 class DetalhesScreen extends StatelessWidget {
@@ -27,9 +29,8 @@ class DetalhesScreen extends StatelessWidget {
             ),
             child: r.foto != null
                 ? Image.memory(r.foto!, fit: BoxFit.contain)
-                : Icon(
-                    r.especie == Especie.cao ? Icons.pets : Icons.cruelty_free,
-                    size: 64,
+                : Center(
+                    child: FaIcon(iconeDaEspecie(r.especie), size: 64),
                   ),
           ),
           const SizedBox(height: 16),

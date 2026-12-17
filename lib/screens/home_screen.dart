@@ -1,3 +1,4 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/registros_repository.dart';
@@ -51,7 +52,7 @@ class HomeScreen extends StatelessWidget {
                   _Contador(
                     rotulo: 'Cães',
                     valor: repo.contarEspecie(Especie.cao),
-                    icone: Icons.pets,
+                    icone: const FaIcon(FontAwesomeIcons.dog, size: 22),
                     onTap: () => _abrirLista(
                       context,
                       'Cães',
@@ -61,7 +62,7 @@ class HomeScreen extends StatelessWidget {
                   _Contador(
                     rotulo: 'Gatos',
                     valor: repo.contarEspecie(Especie.gato),
-                    icone: Icons.cruelty_free,
+                    icone: const FaIcon(FontAwesomeIcons.cat, size: 22),
                     onTap: () => _abrirLista(
                       context,
                       'Gatos',
@@ -71,7 +72,7 @@ class HomeScreen extends StatelessWidget {
                   _Contador(
                     rotulo: 'Sem tutor',
                     valor: repo.contarTutor(SituacaoTutor.semTutor),
-                    icone: Icons.home_outlined,
+                    icone: const Icon(Icons.home_outlined),
                     onTap: () => _abrirLista(
                       context,
                       'Sem tutor',
@@ -136,7 +137,7 @@ class _Contador extends StatelessWidget {
 
   final String rotulo;
   final int valor;
-  final IconData icone;
+  final Widget icone;
   final VoidCallback onTap;
 
   @override
@@ -150,7 +151,7 @@ class _Contador extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Column(
               children: [
-                Icon(icone),
+                icone,
                 const SizedBox(height: 4),
                 Text('$valor', style: Theme.of(context).textTheme.titleLarge),
                 Text(rotulo),

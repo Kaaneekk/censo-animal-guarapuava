@@ -1,7 +1,9 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/registros_repository.dart';
 import '../models/registro_animal.dart';
+import '../widgets/icone_especie.dart';
 import 'detalhes_screen.dart';
 
 class ListaScreen extends StatelessWidget {
@@ -40,11 +42,7 @@ class ListaScreen extends StatelessWidget {
                 leading: CircleAvatar(
                   backgroundImage: r.foto != null ? MemoryImage(r.foto!) : null,
                   child: r.foto == null
-                      ? Icon(
-                          r.especie == Especie.cao
-                              ? Icons.pets
-                              : Icons.cruelty_free,
-                        )
+                      ? FaIcon(iconeDaEspecie(r.especie), size: 18)
                       : null,
                 ),
                 title: Text(
