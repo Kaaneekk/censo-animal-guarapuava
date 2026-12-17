@@ -33,3 +33,9 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Tela de detalhes do registro: ao tocar num animal da lista, mostra todos os dados.
 
 ## 17/12/2026 (16h35–)
+- Foto do animal no cadastro (câmera/galeria com `image_picker`), na lista e nos detalhes; foto reduzida antes de salvar.
+- Teste em modo celular (DevTools): foto com `BoxFit.contain` para mostrar o animal inteiro.
+- Achado de usabilidade no teste: os cards da tela inicial pareciam clicáveis. Cards de Cães, Gatos e Sem tutor e a lista de bairros agora abrem a lista filtrada.
+- Melhoria identificada: trocar o campo de cor por uma lista padronizada (cada voluntário escreve de um jeito).
+- Ícones de cão e gato com Font Awesome (o Material Icons não tem gato); ajuste de tipo `FaIconData` da versão nova da biblioteca.
+- Plano de sprints até abril (docs/sprints.md).
