@@ -5,8 +5,9 @@ import 'package:censo_animal/main.dart';
 import 'package:censo_animal/models/registro_animal.dart';
 
 void main() {
-  testWidgets('Tela inicial mostra o total e o botão de cadastro',
-      (tester) async {
+  testWidgets('Tela inicial mostra o total e o botão de cadastro', (
+    tester,
+  ) async {
     final repo = RegistrosRepository();
     await tester.pumpWidget(CensoAnimalApp(repo: repo));
 
@@ -18,18 +19,20 @@ void main() {
     final repo = RegistrosRepository();
     final antes = repo.total;
 
-    repo.adicionar(RegistroAnimal(
-      id: 'teste',
-      especie: Especie.gato,
-      porte: Porte.pequeno,
-      sexo: Sexo.femea,
-      castrado: Castrado.sim,
-      cor: 'Preta',
-      saude: EstadoSaude.bom,
-      tutor: SituacaoTutor.semTutor,
-      bairro: 'Trianon',
-      dataHora: DateTime(2026, 12, 14),
-    ));
+    repo.adicionar(
+      RegistroAnimal(
+        id: 'teste',
+        especie: Especie.gato,
+        porte: Porte.pequeno,
+        sexo: Sexo.femea,
+        castrado: Castrado.sim,
+        cor: 'Preta',
+        saude: EstadoSaude.bom,
+        tutor: SituacaoTutor.semTutor,
+        bairro: 'Trianon',
+        dataHora: DateTime(2026, 12, 14),
+      ),
+    );
 
     expect(repo.total, antes + 1);
     expect(repo.registros.first.id, 'teste');

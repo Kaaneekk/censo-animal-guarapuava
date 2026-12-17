@@ -18,17 +18,19 @@ class DetalhesScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Espaço da foto (vira a foto de verdade quando a câmera entrar).
           Container(
-            height: 180,
+            height: 260,
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: cores.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(
-              r.especie == Especie.cao ? Icons.pets : Icons.cruelty_free,
-              size: 64,
-            ),
+            child: r.foto != null
+                ? Image.memory(r.foto!, fit: BoxFit.contain)
+                : Icon(
+                    r.especie == Especie.cao ? Icons.pets : Icons.cruelty_free,
+                    size: 64,
+                  ),
           ),
           const SizedBox(height: 16),
           _Linha(Icons.location_on_outlined, 'Bairro', r.bairro),
@@ -63,8 +65,8 @@ class _Linha extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-        leading: Icon(icone),
-        title: Text(rotulo),
-        subtitle: Text(valor, style: Theme.of(context).textTheme.bodyLarge),
-      );
+    leading: Icon(icone),
+    title: Text(rotulo),
+    subtitle: Text(valor, style: Theme.of(context).textTheme.bodyLarge),
+  );
 }

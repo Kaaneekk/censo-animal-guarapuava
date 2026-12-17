@@ -31,3 +31,5 @@ No título de cada dia vai o horário de início e fim do trabalho.
 ## 16/12/2026 (18h40–22h15)
 - Envio das perguntas de requisitos ao prof. Helton (aguardando resposta).
 - Tela de detalhes do registro: ao tocar num animal da lista, mostra todos os dados.
+
+## 17/12/2026 (16h35–)

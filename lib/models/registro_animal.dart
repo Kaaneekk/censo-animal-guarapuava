@@ -1,6 +1,8 @@
 /// Modelo de um animal registrado pelo voluntário no censo.
 library;
 
+import 'dart:typed_data';
+
 enum Especie {
   cao('Cão'),
   gato('Gato');
@@ -68,6 +70,7 @@ class RegistroAnimal {
     required this.bairro,
     required this.dataHora,
     this.observacao = '',
+    this.foto,
   });
 
   final String id;
@@ -81,4 +84,7 @@ class RegistroAnimal {
   final String bairro;
   final DateTime dataHora;
   final String observacao;
+
+  /// Foto comprimida (JPEG). Guardada em bytes para funcionar no navegador e no celular.
+  final Uint8List? foto;
 }

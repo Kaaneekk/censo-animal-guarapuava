@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/registros_repository.dart';
@@ -24,6 +27,19 @@ class _CadastroScreenState extends State<CadastroScreen> {
   SituacaoTutor _tutor = SituacaoTutor.naoSei;
   EstadoSaude _saude = EstadoSaude.bom;
   String? _bairro;
+  Uint8List? _foto;
+
+  Future<void> _escolherFoto(ImageSource origem) async {
+    final arquivo = await ImagePicker().pickImage(
+      source: origem,
+      maxWidth:
+          1280, // reduz o tamanho para economizar internet e armazenamento
+      imageQuality: 70,
+    );
+    if (arquivo == null) return; // usuário cancelou
+    final bytes = await arquivo.readAsBytes();
+    setState(() => _foto = bytes);
+  }
 
   @override
   void dispose() {
@@ -35,22 +51,27 @@ class _CadastroScreenState extends State<CadastroScreen> {
   void _salvar() {
     if (!_form.currentState!.validate()) return;
 
-    widget.repo.adicionar(RegistroAnimal(
-      id: widget.repo.novoId(),
-      especie: _especie,
-      porte: _porte,
-      sexo: _sexo,
-      castrado: _castrado,
-      cor: _cor.text.trim(),
-      saude: _saude,
-      tutor: _tutor,
-      bairro: _bairro!,
-      dataHora: DateTime.now(),
-      observacao: _observacao.text.trim(),
-    ));
+    widget.repo.adicionar(
+      RegistroAnimal(
+        id: widget.repo.novoId(),
+        especie: _especie,
+        porte: _porte,
+        sexo: _sexo,
+        castrado: _castrado,
+        cor: _cor.text.trim(),
+        saude: _saude,
+        tutor: _tutor,
+        bairro: _bairro!,
+        dataHora: DateTime.now(),
+        observacao: _observacao.text.trim(),
+        foto: _foto,
+      ),
+    );
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${_especie.rotulo} registrado no bairro $_bairro')),
+      SnackBar(
+        content: Text('${_especie.rotulo} registrado no bairro $_bairro'),
+      ),
     );
     Navigator.of(context).pop();
   }
@@ -66,21 +87,44 @@ class _CadastroScreenState extends State<CadastroScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            // Foto: será ligada à câmera do celular na próxima etapa.
+            // Foto do animal
             Container(
-              height: 180,
+              height: 220,
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: cores.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.photo_camera_outlined, size: 48),
-                  SizedBox(height: 8),
-                  Text('Foto do animal (em breve)'),
-                ],
-              ),
+              child: _foto != null
+                  ? Image.memory(_foto!, fit: BoxFit.contain)
+                  : const Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.photo_camera_outlined, size: 48),
+                        SizedBox(height: 8),
+                        Text('Tire ou escolha uma foto do animal'),
+                      ],
+                    ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _escolherFoto(ImageSource.camera),
+                    icon: const Icon(Icons.photo_camera),
+                    label: const Text('Câmera'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _escolherFoto(ImageSource.gallery),
+                    icon: const Icon(Icons.photo_library),
+                    label: const Text('Galeria'),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
 
@@ -214,7 +258,7 @@ class _Titulo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(texto, style: Theme.of(context).textTheme.titleSmall),
-      );
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(texto, style: Theme.of(context).textTheme.titleSmall),
+  );
 }

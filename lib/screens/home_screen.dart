@@ -17,9 +17,9 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Censo Animal Guarapuava')),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => CadastroScreen(repo: repo)),
-        ),
+        onPressed: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => CadastroScreen(repo: repo))),
         icon: const Icon(Icons.add_a_photo),
         label: const Text('Cadastrar animal'),
       ),
@@ -36,8 +36,10 @@ class HomeScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
-                      Text('${repo.total}',
-                          style: Theme.of(context).textTheme.displayMedium),
+                      Text(
+                        '${repo.total}',
+                        style: Theme.of(context).textTheme.displayMedium,
+                      ),
                       const Text('animais registrados'),
                     ],
                   ),
@@ -47,30 +49,54 @@ class HomeScreen extends StatelessWidget {
               Row(
                 children: [
                   _Contador(
-                      rotulo: 'Cães',
-                      valor: repo.contarEspecie(Especie.cao),
-                      icone: Icons.pets),
+                    rotulo: 'Cães',
+                    valor: repo.contarEspecie(Especie.cao),
+                    icone: Icons.pets,
+                    onTap: () => _abrirLista(
+                      context,
+                      'Cães',
+                      (r) => r.especie == Especie.cao,
+                    ),
+                  ),
                   _Contador(
-                      rotulo: 'Gatos',
-                      valor: repo.contarEspecie(Especie.gato),
-                      icone: Icons.cruelty_free),
+                    rotulo: 'Gatos',
+                    valor: repo.contarEspecie(Especie.gato),
+                    icone: Icons.cruelty_free,
+                    onTap: () => _abrirLista(
+                      context,
+                      'Gatos',
+                      (r) => r.especie == Especie.gato,
+                    ),
+                  ),
                   _Contador(
-                      rotulo: 'Sem tutor',
-                      valor: repo.contarTutor(SituacaoTutor.semTutor),
-                      icone: Icons.home_outlined),
+                    rotulo: 'Sem tutor',
+                    valor: repo.contarTutor(SituacaoTutor.semTutor),
+                    icone: Icons.home_outlined,
+                    onTap: () => _abrirLista(
+                      context,
+                      'Sem tutor',
+                      (r) => r.tutor == SituacaoTutor.semTutor,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 24),
-              Text('Por bairro',
-                  style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                'Por bairro',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               const SizedBox(height: 8),
               for (final b in bairros)
                 ListTile(
                   dense: true,
                   leading: const Icon(Icons.location_on_outlined),
                   title: Text(b.key),
-                  trailing: Text('${b.value}',
-                      style: Theme.of(context).textTheme.titleMedium),
+                  onTap: () =>
+                      _abrirLista(context, b.key, (r) => r.bairro == b.key),
+                  trailing: Text(
+                    '${b.value}',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
               const SizedBox(height: 16),
               OutlinedButton.icon(
@@ -86,29 +112,50 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+
+  void _abrirLista(
+    BuildContext context,
+    String titulo,
+    bool Function(RegistroAnimal) filtro,
+  ) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ListaScreen(repo: repo, titulo: titulo, filtro: filtro),
+      ),
+    );
+  }
 }
 
 class _Contador extends StatelessWidget {
-  const _Contador(
-      {required this.rotulo, required this.valor, required this.icone});
+  const _Contador({
+    required this.rotulo,
+    required this.valor,
+    required this.icone,
+    required this.onTap,
+  });
 
   final String rotulo;
   final int valor;
   final IconData icone;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
       child: Card(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Column(
-            children: [
-              Icon(icone),
-              const SizedBox(height: 4),
-              Text('$valor', style: Theme.of(context).textTheme.titleLarge),
-              Text(rotulo),
-            ],
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Column(
+              children: [
+                Icon(icone),
+                const SizedBox(height: 4),
+                Text('$valor', style: Theme.of(context).textTheme.titleLarge),
+                Text(rotulo),
+              ],
+            ),
           ),
         ),
       ),

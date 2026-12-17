@@ -5,18 +5,29 @@ import '../models/registro_animal.dart';
 import 'detalhes_screen.dart';
 
 class ListaScreen extends StatelessWidget {
-  const ListaScreen({super.key, required this.repo});
+  const ListaScreen({
+    super.key,
+    required this.repo,
+    this.titulo = 'Registros',
+    this.filtro,
+  });
 
   final RegistrosRepository repo;
+  final String titulo;
+
+  /// Se informado, mostra só os registros que passam no filtro.
+  final bool Function(RegistroAnimal)? filtro;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Registros')),
+      appBar: AppBar(title: Text(titulo)),
       body: ListenableBuilder(
         listenable: repo,
         builder: (context, _) {
-          final registros = repo.registros;
+          final registros = filtro == null
+              ? repo.registros
+              : repo.registros.where(filtro!).toList();
           if (registros.isEmpty) {
             return const Center(child: Text('Nenhum animal registrado ainda.'));
           }
@@ -27,22 +38,34 @@ class ListaScreen extends StatelessWidget {
               final r = registros[i];
               return ListTile(
                 leading: CircleAvatar(
-                  child: Icon(
-                      r.especie == Especie.cao ? Icons.pets : Icons.cruelty_free),
+                  backgroundImage: r.foto != null ? MemoryImage(r.foto!) : null,
+                  child: r.foto == null
+                      ? Icon(
+                          r.especie == Especie.cao
+                              ? Icons.pets
+                              : Icons.cruelty_free,
+                        )
+                      : null,
                 ),
-                title: Text('${r.especie.rotulo} · ${r.porte.rotulo} · ${r.cor}'),
+                title: Text(
+                  '${r.especie.rotulo} · ${r.porte.rotulo} · ${r.cor}',
+                ),
                 subtitle: Text(
-                    '${r.bairro} · ${r.tutor.rotulo}'
-                    '${r.castrado == Castrado.sim ? ' · Castrado' : ''}'
-                    '\n${_formatarData(r.dataHora)}'),
+                  '${r.bairro} · ${r.tutor.rotulo}'
+                  '${r.castrado == Castrado.sim ? ' · Castrado' : ''}'
+                  '\n${_formatarData(r.dataHora)}',
+                ),
                 isThreeLine: true,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(
-                      builder: (_) => DetalhesScreen(registro: r)),
+                    builder: (_) => DetalhesScreen(registro: r),
+                  ),
                 ),
                 trailing: r.saude == EstadoSaude.ruim
-                    ? Icon(Icons.healing,
-                        color: Theme.of(context).colorScheme.error)
+                    ? Icon(
+                        Icons.healing,
+                        color: Theme.of(context).colorScheme.error,
+                      )
                     : null,
               );
             },
