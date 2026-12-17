@@ -1,0 +1,70 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/registro_animal.dart';
+
+/// Mostra todos os dados de um animal registrado.
+class DetalhesScreen extends StatelessWidget {
+  const DetalhesScreen({super.key, required this.registro});
+
+  final RegistroAnimal registro;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = registro;
+    final cores = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(title: Text('${r.especie.rotulo} · ${r.cor}')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          // Espaço da foto (vira a foto de verdade quando a câmera entrar).
+          Container(
+            height: 180,
+            decoration: BoxDecoration(
+              color: cores.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              r.especie == Especie.cao ? Icons.pets : Icons.cruelty_free,
+              size: 64,
+            ),
+          ),
+          const SizedBox(height: 16),
+          _Linha(Icons.location_on_outlined, 'Bairro', r.bairro),
+          _Linha(Icons.category_outlined, 'Espécie', r.especie.rotulo),
+          _Linha(Icons.straighten, 'Porte', r.porte.rotulo),
+          _Linha(Icons.wc, 'Sexo', r.sexo.rotulo),
+          _Linha(Icons.content_cut, 'Castrado', r.castrado.rotulo),
+          _Linha(Icons.palette_outlined, 'Cor / pelagem', r.cor),
+          _Linha(Icons.home_outlined, 'Tutor', r.tutor.rotulo),
+          _Linha(Icons.healing, 'Saúde', r.saude.rotulo),
+          _Linha(Icons.schedule, 'Registrado em', _formatarData(r.dataHora)),
+          if (r.observacao.isNotEmpty)
+            _Linha(Icons.notes, 'Observações', r.observacao),
+        ],
+      ),
+    );
+  }
+
+  static String _formatarData(DateTime d) {
+    String dois(int n) => n.toString().padLeft(2, '0');
+    return '${dois(d.day)}/${dois(d.month)}/${d.year} às '
+        '${dois(d.hour)}:${dois(d.minute)}';
+  }
+}
+
+class _Linha extends StatelessWidget {
+  const _Linha(this.icone, this.rotulo, this.valor);
+
+  final IconData icone;
+  final String rotulo;
+  final String valor;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+        leading: Icon(icone),
+        title: Text(rotulo),
+        subtitle: Text(valor, style: Theme.of(context).textTheme.bodyLarge),
+      );
+}

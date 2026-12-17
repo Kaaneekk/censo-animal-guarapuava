@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/registros_repository.dart';
 import '../models/registro_animal.dart';
+import 'detalhes_screen.dart';
 
 class ListaScreen extends StatelessWidget {
   const ListaScreen({super.key, required this.repo});
@@ -35,6 +36,10 @@ class ListaScreen extends StatelessWidget {
                     '${r.castrado == Castrado.sim ? ' · Castrado' : ''}'
                     '\n${_formatarData(r.dataHora)}'),
                 isThreeLine: true,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                      builder: (_) => DetalhesScreen(registro: r)),
+                ),
                 trailing: r.saude == EstadoSaude.ruim
                     ? Icon(Icons.healing,
                         color: Theme.of(context).colorScheme.error)

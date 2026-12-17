@@ -2,8 +2,9 @@
 
 Anotar ao fim de cada dia: o que foi feito, decisões tomadas, problemas e próximos passos.
 Serve de base para a ficha de frequência e para o relatório final.
+No título de cada dia vai o horário de início e fim do trabalho.
 
-## 10/12/2026
+## 10/12/2026 (19h30–22h40)
 - Definição da tecnologia: Flutter (Android + PWA) com Firebase.
 - Criação da pasta do projeto, README e cronograma.
 - Levantamento das perguntas de requisitos para o prof. Helton (docs/requisitos.md).
@@ -15,7 +16,7 @@ Serve de base para a ficha de frequência e para o relatório final.
 
 **Próximos passos:** enviar as perguntas de requisitos ao prof. Helton; montar a estrutura de pastas e o protótipo das telas.
 
-## 14/12/2026
+## 14/12/2026 (19h00–22h40)
 - Protótipo das telas com dados de exemplo (ainda sem banco de dados):
   - Tela inicial: total de animais, cães, gatos, sem tutor e totais por bairro.
   - Cadastro: bairro, espécie, porte, sexo, cor, tutor, saúde e observações, com validação.
@@ -26,3 +27,7 @@ Serve de base para a ficha de frequência e para o relatório final.
 - Novo campo **Castrado?** (Sim / Não / Não sei) no modelo, no cadastro e na lista; exemplos e teste atualizados.
 
 **Próximos passos:** ajustar os campos com as respostas do prof. Helton; foto pela câmera e GPS.
+
+## 16/12/2026 (18h40–22h15)
+- Envio das perguntas de requisitos ao prof. Helton (aguardando resposta).
+- Tela de detalhes do registro: ao tocar num animal da lista, mostra todos os dados.
