@@ -41,3 +41,14 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Plano de sprints até abril (docs/sprints.md).
 - Leitura do código (~30 min) e estudo do Firestore para a sprint 1 (~30 min).
 - Cor/pelagem virou lista fixa (`enum Cor`: caramelo, preto, branco, marrom, cinza, bege, rajado, malhado, outra), com validação no cadastro.
+
+## 18/12/2026 (16h38–)
+- Lembrete enviado ao prof. Helton (ainda sem resposta) — CONFIRMAR
+- Projeto criado no Firebase (`censo-animal-guarapuava`, plano Spark).
+- Cloud Firestore criado: edição Standard, região southamerica-east1 (São Paulo), modo de teste.
+  - **Pendência:** o modo de teste expira em 30 dias; escrever as regras de segurança com login na sprint 1.
+- Firebase CLI e FlutterFire CLI instalados; bloqueio de scripts do PowerShell contornado com `firebase.cmd`.
+- `flutterfire configure`: apps Android e web registrados, `lib/firebase_options.dart` gerado.
+- Repositório trocado da lista em memória para o Firestore (coleção `registros`), com persistência offline.
+- `toMap`/`fromMap` no modelo (enums salvos pelo nome); foto provisoriamente no documento (até a sprint 2).
+- Testes passaram a usar um Firestore falso (`fake_cloud_firestore`).

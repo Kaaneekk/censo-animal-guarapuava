@@ -1,12 +1,25 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/registro_animal.dart';
 
-/// Guarda os registros em memória (protótipo).
-/// Em janeiro será trocado pelo Cloud Firestore, com funcionamento offline.
+/// Registros do censo, salvos no Cloud Firestore (coleção `registros`).
+///
+/// A tela não fala com o Firestore direto: ela usa este repositório,
+/// que escuta o banco e avisa as telas (notifyListeners) quando algo muda.
+/// Com a persistência offline ligada, o registro aparece na hora mesmo
+/// sem internet e é enviado quando a conexão volta.
 class RegistrosRepository extends ChangeNotifier {
-  RegistrosRepository() {
-    _registros.addAll(_exemplos());
+  RegistrosRepository(this._db) {
+    _assinatura = _colecao
+        .orderBy('dataHora', descending: true)
+        .snapshots()
+        .listen(_atualizar, onError: (Object e) {
+      erro = e.toString();
+      notifyListeners();
+    });
   }
 
   /// Lista de exemplo. A lista oficial virá do mapa de bairros da comissão.
@@ -23,7 +36,28 @@ class RegistrosRepository extends ChangeNotifier {
     'Industrial',
   ];
 
+  final FirebaseFirestore _db;
+  late final StreamSubscription<QuerySnapshot<Map<String, dynamic>>>
+      _assinatura;
   final List<RegistroAnimal> _registros = [];
+
+  /// Fica true até a primeira resposta do banco.
+  bool carregando = true;
+
+  /// Mensagem de erro do banco, se houver.
+  String? erro;
+
+  CollectionReference<Map<String, dynamic>> get _colecao =>
+      _db.collection('registros');
+
+  void _atualizar(QuerySnapshot<Map<String, dynamic>> snap) {
+    _registros
+      ..clear()
+      ..addAll(snap.docs.map((d) => RegistroAnimal.fromMap(d.id, d.data())));
+    carregando = false;
+    erro = null;
+    notifyListeners();
+  }
 
   /// Mais recentes primeiro.
   List<RegistroAnimal> get registros => List.unmodifiable(_registros);
@@ -47,101 +81,18 @@ class RegistrosRepository extends ChangeNotifier {
     return lista;
   }
 
+  /// Salva o registro. Não espera o servidor responder: o Firestore guarda
+  /// localmente na hora e sincroniza sozinho (importante na rua, sem sinal).
   void adicionar(RegistroAnimal registro) {
-    _registros.insert(0, registro);
-    notifyListeners();
+    unawaited(_colecao.doc(registro.id).set(registro.toMap()));
   }
 
-  String novoId() => DateTime.now().microsecondsSinceEpoch.toString();
+  /// Gera um id novo de documento (funciona offline).
+  String novoId() => _colecao.doc().id;
 
-  static List<RegistroAnimal> _exemplos() {
-    final agora = DateTime.now();
-    RegistroAnimal r(
-      int i,
-      Especie e,
-      Porte p,
-      Sexo s,
-      Cor cor,
-      EstadoSaude saude,
-      SituacaoTutor t,
-      String bairro, {
-      Castrado castrado = Castrado.naoSei,
-    }) => RegistroAnimal(
-      id: 'exemplo-$i',
-      especie: e,
-      porte: p,
-      sexo: s,
-      castrado: castrado,
-      cor: cor,
-      saude: saude,
-      tutor: t,
-      bairro: bairro,
-      dataHora: agora.subtract(Duration(hours: i * 3)),
-    );
-
-    return [
-      r(
-        1,
-        Especie.cao,
-        Porte.medio,
-        Sexo.macho,
-        Cor.caramelo,
-        EstadoSaude.bom,
-        SituacaoTutor.semTutor,
-        'Centro',
-      ),
-      r(
-        2,
-        Especie.cao,
-        Porte.grande,
-        Sexo.femea,
-        Cor.preto,
-        EstadoSaude.regular,
-        SituacaoTutor.comTutor,
-        'Batel',
-        castrado: Castrado.sim,
-      ),
-      r(
-        3,
-        Especie.gato,
-        Porte.pequeno,
-        Sexo.naoIdentificado,
-        Cor.rajado,
-        EstadoSaude.bom,
-        SituacaoTutor.naoSei,
-        'Centro',
-      ),
-      r(
-        4,
-        Especie.cao,
-        Porte.pequeno,
-        Sexo.femea,
-        Cor.malhado,
-        EstadoSaude.ruim,
-        SituacaoTutor.semTutor,
-        'Primavera',
-      ),
-      r(
-        5,
-        Especie.cao,
-        Porte.medio,
-        Sexo.macho,
-        Cor.caramelo,
-        EstadoSaude.bom,
-        SituacaoTutor.comTutor,
-        'Santa Cruz',
-        castrado: Castrado.nao,
-      ),
-      r(
-        6,
-        Especie.gato,
-        Porte.pequeno,
-        Sexo.femea,
-        Cor.malhado,
-        EstadoSaude.bom,
-        SituacaoTutor.semTutor,
-        'Centro',
-      ),
-    ];
+  @override
+  void dispose() {
+    _assinatura.cancel();
+    super.dispose();
   }
 }

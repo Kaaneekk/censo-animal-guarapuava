@@ -3,6 +3,8 @@ library;
 
 import 'dart:typed_data';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 enum Especie {
   cao('Cão'),
   gato('Gato');
@@ -104,4 +106,39 @@ class RegistroAnimal {
 
   /// Foto comprimida (JPEG). Guardada em bytes para funcionar no navegador e no celular.
   final Uint8List? foto;
+
+  /// Converte para o formato salvo no Firestore.
+  /// Os enums são salvos pelo nome (ex.: 'cao'), que não muda se o rótulo mudar.
+  Map<String, dynamic> toMap() => {
+        'especie': especie.name,
+        'porte': porte.name,
+        'sexo': sexo.name,
+        'castrado': castrado.name,
+        'cor': cor.name,
+        'saude': saude.name,
+        'tutor': tutor.name,
+        'bairro': bairro,
+        'dataHora': Timestamp.fromDate(dataHora),
+        'observacao': observacao,
+        // Provisório: a foto vai junto no documento (limite de 1 MB).
+        // Na sprint 2 ela passa para o Cloud Storage.
+        'foto': foto == null ? null : Blob(foto!),
+      };
+
+  /// Monta o registro a partir de um documento do Firestore.
+  factory RegistroAnimal.fromMap(String id, Map<String, dynamic> m) =>
+      RegistroAnimal(
+        id: id,
+        especie: Especie.values.byName(m['especie'] as String),
+        porte: Porte.values.byName(m['porte'] as String),
+        sexo: Sexo.values.byName(m['sexo'] as String),
+        castrado: Castrado.values.byName(m['castrado'] as String),
+        cor: Cor.values.byName(m['cor'] as String),
+        saude: EstadoSaude.values.byName(m['saude'] as String),
+        tutor: SituacaoTutor.values.byName(m['tutor'] as String),
+        bairro: m['bairro'] as String,
+        dataHora: (m['dataHora'] as Timestamp).toDate(),
+        observacao: (m['observacao'] as String?) ?? '',
+        foto: (m['foto'] as Blob?)?.bytes,
+      );
 }

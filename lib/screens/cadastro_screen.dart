@@ -32,9 +32,10 @@ class _CadastroScreenState extends State<CadastroScreen> {
   Future<void> _escolherFoto(ImageSource origem) async {
     final arquivo = await ImagePicker().pickImage(
       source: origem,
-      maxWidth:
-          1280, // reduz o tamanho para economizar internet e armazenamento
-      imageQuality: 70,
+      // Foto reduzida: economiza internet e cabe no documento do Firestore
+      // (limite de 1 MB) até a sprint 2, quando vai para o Cloud Storage.
+      maxWidth: 800,
+      imageQuality: 60,
     );
     if (arquivo == null) return; // usuário cancelou
     final bytes = await arquivo.readAsBytes();
