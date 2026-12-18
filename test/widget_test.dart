@@ -26,7 +26,7 @@ void main() {
         porte: Porte.pequeno,
         sexo: Sexo.femea,
         castrado: Castrado.sim,
-        cor: 'Preta',
+        cor: Cor.preto,
         saude: EstadoSaude.bom,
         tutor: SituacaoTutor.semTutor,
         bairro: 'Trianon',

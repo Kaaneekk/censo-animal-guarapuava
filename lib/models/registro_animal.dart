@@ -29,6 +29,23 @@ enum Sexo {
   final String rotulo;
 }
 
+/// Lista fixa de cores, para os dados saírem padronizados
+/// (no texto livre cada voluntário escrevia de um jeito).
+enum Cor {
+  caramelo('Caramelo'),
+  preto('Preto'),
+  branco('Branco'),
+  marrom('Marrom'),
+  cinza('Cinza'),
+  bege('Bege'),
+  rajado('Rajado / tigrado'),
+  malhado('Malhado (2 ou mais cores)'),
+  outra('Outra');
+
+  const Cor(this.rotulo);
+  final String rotulo;
+}
+
 enum Castrado {
   sim('Sim'),
   nao('Não'),
@@ -78,7 +95,7 @@ class RegistroAnimal {
   final Porte porte;
   final Sexo sexo;
   final Castrado castrado;
-  final String cor;
+  final Cor cor;
   final EstadoSaude saude;
   final SituacaoTutor tutor;
   final String bairro;

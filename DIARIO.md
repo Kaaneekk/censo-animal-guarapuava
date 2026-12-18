@@ -39,3 +39,4 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Melhoria identificada: trocar o campo de cor por uma lista padronizada (cada voluntário escreve de um jeito).
 - Ícones de cão e gato com Font Awesome (o Material Icons não tem gato); ajuste de tipo `FaIconData` da versão nova da biblioteca.
 - Plano de sprints até abril (docs/sprints.md).
+- Cor/pelagem virou lista fixa (`enum Cor`: caramelo, preto, branco, marrom, cinza, bege, rajado, malhado, outra), com validação no cadastro.

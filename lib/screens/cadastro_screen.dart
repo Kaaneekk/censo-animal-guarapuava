@@ -17,13 +17,13 @@ class CadastroScreen extends StatefulWidget {
 
 class _CadastroScreenState extends State<CadastroScreen> {
   final _form = GlobalKey<FormState>();
-  final _cor = TextEditingController();
   final _observacao = TextEditingController();
 
   Especie _especie = Especie.cao;
   Porte _porte = Porte.medio;
   Sexo _sexo = Sexo.naoIdentificado;
   Castrado _castrado = Castrado.naoSei;
+  Cor? _cor;
   SituacaoTutor _tutor = SituacaoTutor.naoSei;
   EstadoSaude _saude = EstadoSaude.bom;
   String? _bairro;
@@ -43,7 +43,6 @@ class _CadastroScreenState extends State<CadastroScreen> {
 
   @override
   void dispose() {
-    _cor.dispose();
     _observacao.dispose();
     super.dispose();
   }
@@ -58,7 +57,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
         porte: _porte,
         sexo: _sexo,
         castrado: _castrado,
-        cor: _cor.text.trim(),
+        cor: _cor!,
         saude: _saude,
         tutor: _tutor,
         bairro: _bairro!,
@@ -190,15 +189,19 @@ class _CadastroScreenState extends State<CadastroScreen> {
             ),
             const SizedBox(height: 20),
 
-            TextFormField(
-              controller: _cor,
+            DropdownButtonFormField<Cor>(
+              initialValue: _cor,
               decoration: const InputDecoration(
                 labelText: 'Cor / pelagem',
-                hintText: 'Ex.: caramelo, preto, rajado',
+                prefixIcon: Icon(Icons.palette_outlined),
                 border: OutlineInputBorder(),
               ),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Informe a cor' : null,
+              items: [
+                for (final c in Cor.values)
+                  DropdownMenuItem(value: c, child: Text(c.rotulo)),
+              ],
+              onChanged: (v) => setState(() => _cor = v),
+              validator: (v) => v == null ? 'Escolha a cor' : null,
             ),
             const SizedBox(height: 16),
 

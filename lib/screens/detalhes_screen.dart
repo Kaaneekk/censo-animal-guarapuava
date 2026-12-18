@@ -16,7 +16,7 @@ class DetalhesScreen extends StatelessWidget {
     final cores = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text('${r.especie.rotulo} · ${r.cor}')),
+      appBar: AppBar(title: Text('${r.especie.rotulo} · ${r.cor.rotulo}')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -39,7 +39,7 @@ class DetalhesScreen extends StatelessWidget {
           _Linha(Icons.straighten, 'Porte', r.porte.rotulo),
           _Linha(Icons.wc, 'Sexo', r.sexo.rotulo),
           _Linha(Icons.content_cut, 'Castrado', r.castrado.rotulo),
-          _Linha(Icons.palette_outlined, 'Cor / pelagem', r.cor),
+          _Linha(Icons.palette_outlined, 'Cor / pelagem', r.cor.rotulo),
           _Linha(Icons.home_outlined, 'Tutor', r.tutor.rotulo),
           _Linha(Icons.healing, 'Saúde', r.saude.rotulo),
           _Linha(Icons.schedule, 'Registrado em', _formatarData(r.dataHora)),

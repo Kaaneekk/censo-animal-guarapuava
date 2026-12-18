@@ -46,7 +46,7 @@ class ListaScreen extends StatelessWidget {
                       : null,
                 ),
                 title: Text(
-                  '${r.especie.rotulo} · ${r.porte.rotulo} · ${r.cor}',
+                  '${r.especie.rotulo} · ${r.porte.rotulo} · ${r.cor.rotulo}',
                 ),
                 subtitle: Text(
                   '${r.bairro} · ${r.tutor.rotulo}'
