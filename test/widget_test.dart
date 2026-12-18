@@ -16,6 +16,7 @@ RegistroAnimal _gato(String id) => RegistroAnimal(
       tutor: SituacaoTutor.semTutor,
       bairro: 'Trianon',
       dataHora: DateTime(2026, 12, 18),
+      nome: 'Frajola',
     );
 
 void main() {
@@ -53,5 +54,6 @@ void main() {
     expect(copia.especie, original.especie);
     expect(copia.cor, original.cor);
     expect(copia.dataHora, original.dataHora);
+    expect(copia.nome, 'Frajola');
   });
 }

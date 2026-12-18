@@ -52,3 +52,7 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Repositório trocado da lista em memória para o Firestore (coleção `registros`), com persistência offline.
 - `toMap`/`fromMap` no modelo (enums salvos pelo nome); foto provisoriamente no documento (até a sprint 2).
 - Testes passaram a usar um Firestore falso (`fake_cloud_firestore`).
+- Teste: dados conferidos no console do Firestore (coleção `registros`, enums pelo nome, data e foto).
+- Achado de usabilidade: ao salvar sem bairro, o aviso ficava no topo, fora da tela. Agora aparece a mensagem "Preencha os campos em vermelho" e a tela rola até o campo.
+- Cadastro lembra o último bairro usado (voluntário registra vários animais seguidos no mesmo bairro).
+- Campo opcional "Nome ou apelido (se souber)": ajuda a identificar animais comunitários e evitar contagem dupla.

@@ -18,6 +18,11 @@ class CadastroScreen extends StatefulWidget {
 class _CadastroScreenState extends State<CadastroScreen> {
   final _form = GlobalKey<FormState>();
   final _observacao = TextEditingController();
+  final _nome = TextEditingController();
+
+  // Chaves para rolar a tela até o campo obrigatório que faltou.
+  final _chaveBairro = GlobalKey();
+  final _chaveCor = GlobalKey();
 
   Especie _especie = Especie.cao;
   Porte _porte = Porte.medio;
@@ -26,7 +31,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
   Cor? _cor;
   SituacaoTutor _tutor = SituacaoTutor.naoSei;
   EstadoSaude _saude = EstadoSaude.bom;
-  String? _bairro;
+  late String? _bairro = widget.repo.ultimoBairro;
   Uint8List? _foto;
 
   Future<void> _escolherFoto(ImageSource origem) async {
@@ -45,11 +50,28 @@ class _CadastroScreenState extends State<CadastroScreen> {
   @override
   void dispose() {
     _observacao.dispose();
+    _nome.dispose();
     super.dispose();
   }
 
   void _salvar() {
-    if (!_form.currentState!.validate()) return;
+    if (!_form.currentState!.validate()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Preencha os campos em vermelho')),
+      );
+      // Leva o voluntário até o primeiro campo que faltou.
+      final chave = _bairro == null ? _chaveBairro : _chaveCor;
+      final alvo = chave.currentContext;
+      if (alvo != null) {
+        Scrollable.ensureVisible(
+          alvo,
+          duration: const Duration(milliseconds: 300),
+          alignment: 0.1,
+        );
+      }
+      return;
+    }
+    widget.repo.ultimoBairro = _bairro;
 
     widget.repo.adicionar(
       RegistroAnimal(
@@ -64,6 +86,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
         bairro: _bairro!,
         dataHora: DateTime.now(),
         observacao: _observacao.text.trim(),
+        nome: _nome.text.trim(),
         foto: _foto,
       ),
     );
@@ -84,9 +107,13 @@ class _CadastroScreenState extends State<CadastroScreen> {
       appBar: AppBar(title: const Text('Cadastrar animal')),
       body: Form(
         key: _form,
-        child: ListView(
+        // SingleChildScrollView (e não ListView) para todos os campos
+        // existirem ao mesmo tempo e a tela conseguir rolar até eles.
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
-          children: [
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             // Foto do animal
             Container(
               height: 220,
@@ -128,8 +155,21 @@ class _CadastroScreenState extends State<CadastroScreen> {
             ),
             const SizedBox(height: 16),
 
+            TextFormField(
+              controller: _nome,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Nome ou apelido (se souber)',
+                hintText: 'Ex.: Pretinho da praça',
+                prefixIcon: Icon(Icons.badge_outlined),
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+
             // Bairro: depois virá automático pelo GPS.
             DropdownButtonFormField<String>(
+              key: _chaveBairro,
               initialValue: _bairro,
               decoration: const InputDecoration(
                 labelText: 'Bairro',
@@ -191,6 +231,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
             const SizedBox(height: 20),
 
             DropdownButtonFormField<Cor>(
+              key: _chaveCor,
               initialValue: _cor,
               decoration: const InputDecoration(
                 labelText: 'Cor / pelagem',
@@ -250,6 +291,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
               label: const Text('Salvar registro'),
             ),
           ],
+          ),
         ),
       ),
     );

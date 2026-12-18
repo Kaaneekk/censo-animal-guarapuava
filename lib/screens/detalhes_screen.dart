@@ -16,7 +16,11 @@ class DetalhesScreen extends StatelessWidget {
     final cores = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text('${r.especie.rotulo} · ${r.cor.rotulo}')),
+      appBar: AppBar(
+        title: Text(r.nome.isNotEmpty
+            ? r.nome
+            : '${r.especie.rotulo} · ${r.cor.rotulo}'),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -34,6 +38,8 @@ class DetalhesScreen extends StatelessWidget {
                   ),
           ),
           const SizedBox(height: 16),
+          if (r.nome.isNotEmpty)
+            _Linha(Icons.badge_outlined, 'Nome ou apelido', r.nome),
           _Linha(Icons.location_on_outlined, 'Bairro', r.bairro),
           _Linha(Icons.category_outlined, 'Espécie', r.especie.rotulo),
           _Linha(Icons.straighten, 'Porte', r.porte.rotulo),

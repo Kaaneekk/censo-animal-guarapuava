@@ -46,6 +46,7 @@ class ListaScreen extends StatelessWidget {
                       : null,
                 ),
                 title: Text(
+                  '${r.nome.isNotEmpty ? '${r.nome} · ' : ''}'
                   '${r.especie.rotulo} · ${r.porte.rotulo} · ${r.cor.rotulo}',
                 ),
                 subtitle: Text(

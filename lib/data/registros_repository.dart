@@ -47,6 +47,10 @@ class RegistrosRepository extends ChangeNotifier {
   /// Mensagem de erro do banco, se houver.
   String? erro;
 
+  /// Último bairro usado no cadastro. Na rua o voluntário registra vários
+  /// animais seguidos no mesmo bairro (até o GPS preencher sozinho).
+  String? ultimoBairro;
+
   CollectionReference<Map<String, dynamic>> get _colecao =>
       _db.collection('registros');
 

@@ -89,6 +89,7 @@ class RegistroAnimal {
     required this.bairro,
     required this.dataHora,
     this.observacao = '',
+    this.nome = '',
     this.foto,
   });
 
@@ -103,6 +104,9 @@ class RegistroAnimal {
   final String bairro;
   final DateTime dataHora;
   final String observacao;
+
+  /// Nome ou apelido, se o voluntário souber (opcional).
+  final String nome;
 
   /// Foto comprimida (JPEG). Guardada em bytes para funcionar no navegador e no celular.
   final Uint8List? foto;
@@ -120,6 +124,7 @@ class RegistroAnimal {
         'bairro': bairro,
         'dataHora': Timestamp.fromDate(dataHora),
         'observacao': observacao,
+        'nome': nome,
         // Provisório: a foto vai junto no documento (limite de 1 MB).
         // Na sprint 2 ela passa para o Cloud Storage.
         'foto': foto == null ? null : Blob(foto!),
@@ -139,6 +144,7 @@ class RegistroAnimal {
         bairro: m['bairro'] as String,
         dataHora: (m['dataHora'] as Timestamp).toDate(),
         observacao: (m['observacao'] as String?) ?? '',
+        nome: (m['nome'] as String?) ?? '',
         foto: (m['foto'] as Blob?)?.bytes,
       );
 }
