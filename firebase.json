@@ -1,1 +1,47 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"censo-animal-guarapuava","appId":"1:961833208019:android:48a9eca6a097b31d57ec26","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"censo-animal-guarapuava","configurations":{"android":"1:961833208019:android:48a9eca6a097b31d57ec26","web":"1:961833208019:web:244eca532c95348e57ec26"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "censo-animal-guarapuava",
+          "appId": "1:961833208019:android:48a9eca6a097b31d57ec26",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "censo-animal-guarapuava",
+          "configurations": {
+            "android": "1:961833208019:android:48a9eca6a097b31d57ec26",
+            "web": "1:961833208019:web:244eca532c95348e57ec26"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "flutter_service_worker.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  }
+}

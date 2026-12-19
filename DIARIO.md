@@ -42,8 +42,8 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Leitura do código (~30 min) e estudo do Firestore para a sprint 1 (~30 min).
 - Cor/pelagem virou lista fixa (`enum Cor`: caramelo, preto, branco, marrom, cinza, bege, rajado, malhado, outra), com validação no cadastro.
 
-## 18/12/2026 (16h38–)
-- Lembrete enviado ao prof. Helton (ainda sem resposta) — CONFIRMAR
+## 18/12/2026 (16h38–22h15, pausa de ~1h)
+- Lembrete enviado ao prof. Helton (ainda sem resposta).
 - Projeto criado no Firebase (`censo-animal-guarapuava`, plano Spark).
 - Cloud Firestore criado: edição Standard, região southamerica-east1 (São Paulo), modo de teste.
   - **Pendência:** o modo de teste expira em 30 dias; escrever as regras de segurança com login na sprint 1.
@@ -56,3 +56,7 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Achado de usabilidade: ao salvar sem bairro, o aviso ficava no topo, fora da tela. Agora aparece a mensagem "Preencha os campos em vermelho" e a tela rola até o campo.
 - Cadastro lembra o último bairro usado (voluntário registra vários animais seguidos no mesmo bairro).
 - Campo opcional "Nome ou apelido (se souber)": ajuda a identificar animais comunitários e evitar contagem dupla.
+- Publicação do PWA no Firebase Hosting: https://censo-animal-guarapuava.web.app (`flutter build web --release` + `firebase deploy --only hosting`).
+- Nome do app instalado, descrição e cor do tema ajustados (`web/manifest.json` e `web/index.html`).
+  - **Atenção:** com o Firestore em modo de teste, quem tiver o link consegue gravar. Login e regras antes de passar o link aos voluntários.
+- Teste no celular: app instalado pela tela inicial, cadastro com foto pela câmera e registro aparecendo também no PC (mesmo banco). Tudo funcionando.
