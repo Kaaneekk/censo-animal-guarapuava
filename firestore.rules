@@ -1,16 +1,36 @@
 rules_version = '2';
 
 // Regras de segurança do Censo Animal Guarapuava.
-// Substituem o "modo de teste" (que deixava qualquer pessoa ler e gravar).
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    match /registros/{registroId} {
-      // Só voluntários logados veem os registros.
-      allow read: if request.auth != null;
+    // Voluntário logado E aprovado pela comissão (campo aprovado == true).
+    function voluntarioAprovado() {
+      let doc = /databases/$(database)/documents/voluntarios/$(request.auth.uid);
+      return request.auth != null
+        && exists(doc)
+        && get(doc).data.aprovado == true;
+    }
 
-      // Só logados cadastram, e o registro precisa estar no nome de quem cadastra.
+    match /voluntarios/{uid} {
+      // Cada um só vê o próprio cadastro.
+      allow read: if request.auth != null && request.auth.uid == uid;
+
+      // Na primeira entrada o app cria o cadastro, sempre como NÃO aprovado.
       allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.aprovado == false;
+
+      // Aprovar ou remover é com a comissão (pelo console, por enquanto).
+      allow update, delete: if false;
+    }
+
+    match /registros/{registroId} {
+      // Só voluntários aprovados veem os registros.
+      allow read: if voluntarioAprovado();
+
+      // Só aprovados cadastram, e o registro precisa estar no nome de quem cadastra.
+      allow create: if voluntarioAprovado()
         && request.resource.data.criadoPor == request.auth.uid
         && request.resource.data.bairro is string
         && request.resource.data.especie in ['cao', 'gato'];

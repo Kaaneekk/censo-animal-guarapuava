@@ -3,11 +3,15 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/registros_repository.dart';
+import 'aguardando_screen.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
 
-/// "Portão" do app: sem login mostra a tela de entrada,
-/// com login mostra o app. Troca sozinho quando o usuário entra ou sai.
+/// "Portão" do app, em duas etapas:
+/// 1. sem login → tela de entrada;
+/// 2. com login, mas não aprovado pela comissão → "Aguardando aprovação";
+/// 3. aprovado → app.
+/// Tudo troca sozinho quando o login ou a aprovação mudam.
 class PortaoLogin extends StatelessWidget {
   const PortaoLogin({super.key, required this.auth, required this.db});
 
@@ -20,24 +24,90 @@ class PortaoLogin extends StatelessWidget {
       stream: auth.authStateChanges(),
       builder: (context, snap) {
         if (snap.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
+          return const _Carregando();
         }
         final usuario = snap.data;
         if (usuario == null) return LoginScreen(auth: auth);
-        // A key pelo uid recria o repositório se outro usuário entrar.
-        return _AppDoUsuario(key: ValueKey(usuario.uid), auth: auth, db: db);
+        return _VerificaAprovacao(
+          key: ValueKey(usuario.uid),
+          usuario: usuario,
+          auth: auth,
+          db: db,
+        );
       },
     );
   }
 }
 
-/// Cria o repositório só depois do login: as regras do Firestore
-/// bloqueiam a leitura de quem não está logado.
-class _AppDoUsuario extends StatefulWidget {
-  const _AppDoUsuario({super.key, required this.auth, required this.db});
+/// Garante que o voluntário tem um documento em `voluntarios/{uid}`
+/// e acompanha o campo `aprovado`.
+class _VerificaAprovacao extends StatefulWidget {
+  const _VerificaAprovacao({
+    super.key,
+    required this.usuario,
+    required this.auth,
+    required this.db,
+  });
 
+  final User usuario;
+  final FirebaseAuth auth;
+  final FirebaseFirestore db;
+
+  @override
+  State<_VerificaAprovacao> createState() => _VerificaAprovacaoState();
+}
+
+class _VerificaAprovacaoState extends State<_VerificaAprovacao> {
+  late final DocumentReference<Map<String, dynamic>> _doc =
+      widget.db.collection('voluntarios').doc(widget.usuario.uid);
+
+  @override
+  void initState() {
+    super.initState();
+    _garantirCadastro();
+  }
+
+  /// Cria o documento do voluntário na primeira vez (sempre não aprovado).
+  Future<void> _garantirCadastro() async {
+    final atual = await _doc.get();
+    if (!atual.exists) {
+      await _doc.set({
+        'email': widget.usuario.email,
+        'aprovado': false,
+        'criadoEm': FieldValue.serverTimestamp(),
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: _doc.snapshots(),
+      builder: (context, snap) {
+        if (!snap.hasData) return const _Carregando();
+        final aprovado = snap.data!.data()?['aprovado'] == true;
+        if (!aprovado) {
+          return AguardandoScreen(
+            email: widget.usuario.email ?? '',
+            onSair: widget.auth.signOut,
+          );
+        }
+        return _AppDoUsuario(
+          uid: widget.usuario.uid,
+          auth: widget.auth,
+          db: widget.db,
+        );
+      },
+    );
+  }
+}
+
+/// Cria o repositório só depois da aprovação: as regras do Firestore
+/// bloqueiam a leitura dos registros por quem não foi aprovado.
+class _AppDoUsuario extends StatefulWidget {
+  const _AppDoUsuario({required this.uid, required this.auth, required this.db});
+
+  final String uid;
   final FirebaseAuth auth;
   final FirebaseFirestore db;
 
@@ -58,8 +128,16 @@ class _AppDoUsuarioState extends State<_AppDoUsuario> {
   Widget build(BuildContext context) {
     return HomeScreen(
       repo: _repo,
-      usuarioAtual: widget.auth.currentUser?.uid ?? '',
+      usuarioAtual: widget.uid,
       onSair: widget.auth.signOut,
     );
   }
+}
+
+class _Carregando extends StatelessWidget {
+  const _Carregando();
+
+  @override
+  Widget build(BuildContext context) =>
+      const Scaffold(body: Center(child: CircularProgressIndicator()));
 }

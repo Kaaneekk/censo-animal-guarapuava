@@ -68,3 +68,5 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Cada registro guarda quem cadastrou (`criadoPor`, uid do voluntário).
 - Regras de segurança do Firestore (`firestore.rules`) no lugar do modo de teste: só logados leem e cadastram, o registro precisa estar no nome de quem cadastra, ninguém edita/apaga pelo app.
 - Achado no teste do login: faltava conferir a senha. Botão de mostrar/esconder senha e campo "Confirmar senha" no modo de criar conta (entrar e criar conta viraram dois modos da mesma tela).
+- Aprovação de voluntários: na primeira entrada o app cria `voluntarios/{uid}` com `aprovado: false` e mostra "Aguardando aprovação"; quando a comissão marca `aprovado: true` (pelo console, por enquanto), o app libera sozinho.
+- Regras atualizadas: só voluntários aprovados leem e cadastram registros; ninguém consegue se aprovar sozinho.
