@@ -60,3 +60,11 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Nome do app instalado, descrição e cor do tema ajustados (`web/manifest.json` e `web/index.html`).
   - **Atenção:** com o Firestore em modo de teste, quem tiver o link consegue gravar. Login e regras antes de passar o link aos voluntários.
 - Teste no celular: app instalado pela tela inicial, cadastro com foto pela câmera e registro aparecendo também no PC (mesmo banco). Tudo funcionando.
+
+## 21/12/2026 (16h33–)
+- Login por e-mail/senha ativado no Firebase Authentication.
+- Tela de login (entrar, criar conta, esqueci a senha) com mensagens de erro em português.
+- "Portão" de login: sem login mostra a tela de entrada; com login mostra o app. Botão "Sair" na tela inicial.
+- Cada registro guarda quem cadastrou (`criadoPor`, uid do voluntário).
+- Regras de segurança do Firestore (`firestore.rules`) no lugar do modo de teste: só logados leem e cadastram, o registro precisa estar no nome de quem cadastra, ninguém edita/apaga pelo app.
+- Achado no teste do login: faltava conferir a senha. Botão de mostrar/esconder senha e campo "Confirmar senha" no modo de criar conta (entrar e criar conta viraram dois modos da mesma tela).

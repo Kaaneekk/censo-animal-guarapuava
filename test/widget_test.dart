@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:censo_animal/data/registros_repository.dart';
 import 'package:censo_animal/main.dart';
+import 'package:censo_animal/screens/home_screen.dart';
 import 'package:censo_animal/models/registro_animal.dart';
 
 RegistroAnimal _gato(String id) => RegistroAnimal(
@@ -17,6 +18,7 @@ RegistroAnimal _gato(String id) => RegistroAnimal(
       bairro: 'Trianon',
       dataHora: DateTime(2026, 12, 18),
       nome: 'Frajola',
+      criadoPor: 'voluntario-1',
     );
 
 void main() {
@@ -25,7 +27,9 @@ void main() {
   testWidgets('Tela inicial mostra o total e o botão de cadastro',
       (tester) async {
     final repo = RegistrosRepository(FakeFirebaseFirestore());
-    await tester.pumpWidget(CensoAnimalApp(repo: repo));
+    await tester.pumpWidget(
+      CensoAnimalApp(home: HomeScreen(repo: repo, usuarioAtual: 'teste')),
+    );
     await tester.pump();
 
     expect(find.text('animais registrados'), findsOneWidget);
@@ -55,5 +59,6 @@ void main() {
     expect(copia.cor, original.cor);
     expect(copia.dataHora, original.dataHora);
     expect(copia.nome, 'Frajola');
+    expect(copia.criadoPor, 'voluntario-1');
   });
 }

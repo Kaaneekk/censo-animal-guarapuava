@@ -7,9 +7,16 @@ import '../data/registros_repository.dart';
 import '../models/registro_animal.dart';
 
 class CadastroScreen extends StatefulWidget {
-  const CadastroScreen({super.key, required this.repo});
+  const CadastroScreen({
+    super.key,
+    required this.repo,
+    required this.usuarioAtual,
+  });
 
   final RegistrosRepository repo;
+
+  /// uid do voluntário logado (vai junto no registro).
+  final String usuarioAtual;
 
   @override
   State<CadastroScreen> createState() => _CadastroScreenState();
@@ -87,6 +94,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
         dataHora: DateTime.now(),
         observacao: _observacao.text.trim(),
         nome: _nome.text.trim(),
+        criadoPor: widget.usuarioAtual,
         foto: _foto,
       ),
     );

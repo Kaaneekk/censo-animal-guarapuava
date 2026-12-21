@@ -1,10 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'data/registros_repository.dart';
 import 'firebase_options.dart';
-import 'screens/home_screen.dart';
+import 'screens/portao_login.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,13 +14,22 @@ Future<void> main() async {
   FirebaseFirestore.instance.settings =
       const Settings(persistenceEnabled: true);
 
-  runApp(CensoAnimalApp(repo: RegistrosRepository(FirebaseFirestore.instance)));
+  runApp(
+    CensoAnimalApp(
+      home: PortaoLogin(
+        auth: FirebaseAuth.instance,
+        db: FirebaseFirestore.instance,
+      ),
+    ),
+  );
 }
 
+/// Tema e configuração geral. A tela inicial vem de fora
+/// (no app é o portão de login; nos testes, a tela direto).
 class CensoAnimalApp extends StatelessWidget {
-  const CensoAnimalApp({super.key, required this.repo});
+  const CensoAnimalApp({super.key, required this.home});
 
-  final RegistrosRepository repo;
+  final Widget home;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +39,7 @@ class CensoAnimalApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2E7D32)),
       ),
-      home: HomeScreen(repo: repo),
+      home: home,
     );
   }
 }

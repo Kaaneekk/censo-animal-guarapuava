@@ -1,0 +1,27 @@
+rules_version = '2';
+
+// Regras de segurança do Censo Animal Guarapuava.
+// Substituem o "modo de teste" (que deixava qualquer pessoa ler e gravar).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /registros/{registroId} {
+      // Só voluntários logados veem os registros.
+      allow read: if request.auth != null;
+
+      // Só logados cadastram, e o registro precisa estar no nome de quem cadastra.
+      allow create: if request.auth != null
+        && request.resource.data.criadoPor == request.auth.uid
+        && request.resource.data.bairro is string
+        && request.resource.data.especie in ['cao', 'gato'];
+
+      // Por enquanto ninguém edita nem apaga pelo app.
+      allow update, delete: if false;
+    }
+
+    // Qualquer outra coleção fica fechada.
+    match /{documento=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -7,20 +7,39 @@ import 'cadastro_screen.dart';
 import 'lista_screen.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.repo});
+  const HomeScreen({
+    super.key,
+    required this.repo,
+    required this.usuarioAtual,
+    this.onSair,
+  });
 
   final RegistrosRepository repo;
+  final String usuarioAtual;
+
+  /// Ação do botão "Sair" (logout).
+  final VoidCallback? onSair;
 
   @override
   Widget build(BuildContext context) {
     final cores = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Censo Animal Guarapuava')),
+      appBar: AppBar(
+        title: const Text('Censo Animal Guarapuava'),
+        actions: [
+          if (onSair != null)
+            IconButton(
+              tooltip: 'Sair',
+              icon: const Icon(Icons.logout),
+              onPressed: onSair,
+            ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.of(
           context,
-        ).push(MaterialPageRoute(builder: (_) => CadastroScreen(repo: repo))),
+        ).push(MaterialPageRoute(builder: (_) => CadastroScreen(repo: repo, usuarioAtual: usuarioAtual))),
         icon: const Icon(Icons.add_a_photo),
         label: const Text('Cadastrar animal'),
       ),
