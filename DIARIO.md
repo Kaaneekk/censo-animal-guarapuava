@@ -61,7 +61,7 @@ No título de cada dia vai o horário de início e fim do trabalho.
   - **Atenção:** com o Firestore em modo de teste, quem tiver o link consegue gravar. Login e regras antes de passar o link aos voluntários.
 - Teste no celular: app instalado pela tela inicial, cadastro com foto pela câmera e registro aparecendo também no PC (mesmo banco). Tudo funcionando.
 
-## 21/12/2026 (16h33–)
+## 21/12/2026 (16h33–20h30, pausa de ~22 min)
 - Login por e-mail/senha ativado no Firebase Authentication.
 - Tela de login (entrar, criar conta, esqueci a senha) com mensagens de erro em português.
 - "Portão" de login: sem login mostra a tela de entrada; com login mostra o app. Botão "Sair" na tela inicial.
@@ -70,3 +70,5 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Achado no teste do login: faltava conferir a senha. Botão de mostrar/esconder senha e campo "Confirmar senha" no modo de criar conta (entrar e criar conta viraram dois modos da mesma tela).
 - Aprovação de voluntários: na primeira entrada o app cria `voluntarios/{uid}` com `aprovado: false` e mostra "Aguardando aprovação"; quando a comissão marca `aprovado: true` (pelo console, por enquanto), o app libera sozinho.
 - Regras atualizadas: só voluntários aprovados leem e cadastram registros; ninguém consegue se aprovar sozinho.
+- Teste da aprovação: conta nova caiu em "Aguardando aprovação"; ao marcar `aprovado: true` no console, o app liberou na hora. Regras publicadas e nova versão no Hosting.
+- Resposta do prof. Helton (sáb., 19/12): repassou as perguntas à comissão, que vai discuti-las na última reunião do ano (segunda, 21/12, à tarde) e depois ele repassa as respostas.
