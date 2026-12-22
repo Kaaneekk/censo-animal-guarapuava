@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,7 +15,10 @@ RegistroAnimal _gato(String id) => RegistroAnimal(
       castrado: Castrado.sim,
       cor: Cor.preto,
       saude: EstadoSaude.bom,
-      tutor: SituacaoTutor.semTutor,
+      situacao: SituacaoAnimal.comunitario,
+      fonte: FonteInformacao.relatada,
+      idade: Idade.adulto,
+      desnutricao: true,
       bairro: 'Trianon',
       dataHora: DateTime(2026, 12, 18),
       nome: 'Frajola',
@@ -60,5 +64,28 @@ void main() {
     expect(copia.dataHora, original.dataHora);
     expect(copia.nome, 'Frajola');
     expect(copia.criadoPor, 'voluntario-1');
+    expect(copia.situacao, SituacaoAnimal.comunitario);
+    expect(copia.fonte, FonteInformacao.relatada);
+    expect(copia.idade, Idade.adulto);
+    expect(copia.desnutricao, isTrue);
+    expect(copia.racaRotulo, 'SRD');
+  });
+
+  test('Registro antigo (sem campos novos) é lido com valores padrão', () {
+    final antigo = {
+      'especie': 'cao',
+      'porte': 'medio',
+      'sexo': 'macho',
+      'castrado': 'sim',
+      'cor': 'caramelo',
+      'saude': 'bom',
+      'tutor': 'comTutor', // campo antigo, não existe mais
+      'bairro': 'Centro',
+      'dataHora': Timestamp.fromDate(DateTime(2026, 12, 18)),
+    };
+    final r = RegistroAnimal.fromMap('velho', antigo);
+    expect(r.situacao, SituacaoAnimal.semTutor);
+    expect(r.idade, Idade.naoSei);
+    expect(r.vacinacao, Vacinacao.naoSei);
   });
 }

@@ -71,8 +71,9 @@ class RegistrosRepository extends ChangeNotifier {
   int contarEspecie(Especie especie) =>
       _registros.where((r) => r.especie == especie).length;
 
-  int contarTutor(SituacaoTutor tutor) =>
-      _registros.where((r) => r.tutor == tutor).length;
+  /// Conta os registros que atendem a uma condição.
+  int contar(bool Function(RegistroAnimal) condicao) =>
+      _registros.where(condicao).length;
 
   /// Totais por bairro, do maior para o menor.
   List<MapEntry<String, int>> get totaisPorBairro {

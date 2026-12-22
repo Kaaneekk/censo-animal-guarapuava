@@ -89,13 +89,13 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   _Contador(
-                    rotulo: 'Sem tutor',
-                    valor: repo.contarTutor(SituacaoTutor.semTutor),
-                    icone: const Icon(Icons.home_outlined),
+                    rotulo: 'Vulneráveis',
+                    valor: repo.contar((r) => r.situacao.vulneravel),
+                    icone: const Icon(Icons.warning_amber_rounded),
                     onTap: () => _abrirLista(
                       context,
-                      'Sem tutor',
-                      (r) => r.tutor == SituacaoTutor.semTutor,
+                      'Sem tutor ou abandonados',
+                      (r) => r.situacao.vulneravel,
                     ),
                   ),
                 ],

@@ -72,3 +72,9 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Regras atualizadas: só voluntários aprovados leem e cadastram registros; ninguém consegue se aprovar sozinho.
 - Teste da aprovação: conta nova caiu em "Aguardando aprovação"; ao marcar `aprovado: true` no console, o app liberou na hora. Regras publicadas e nova versão no Hosting.
 - Resposta do prof. Helton (sáb., 19/12): repassou as perguntas à comissão, que vai discuti-las na última reunião do ano (segunda, 21/12, à tarde) e depois ele repassa as respostas.
+
+## 22/12/2026 (16h33–)
+- Documento da Comissão (`docs/CENSO ANIMAL.pdf`) recebido e analisado; comparação com o app em `docs/requisitos-comissao.md`.
+- Cadastro ajustado aos pedidos da Comissão: idade aproximada, raça (vazio = SRD), vacinação, saúde com marcadores (ferimentos, doença, desnutrição), **situação do animal** com 6 opções (com tutor, comunitário, sem tutor, abandono, acolhido por ONG/protetor, lar temporário) e **fonte da informação** (confirmada, observada, relatada).
+- Tela inicial: card "Vulneráveis" (sem tutor + abandono) no lugar de "Sem tutor".
+- Leitura tolerante de registros antigos (campos novos ganham valor padrão) e testes para isso.

@@ -50,7 +50,7 @@ class ListaScreen extends StatelessWidget {
                   '${r.especie.rotulo} · ${r.porte.rotulo} · ${r.cor.rotulo}',
                 ),
                 subtitle: Text(
-                  '${r.bairro} · ${r.tutor.rotulo}'
+                  '${r.bairro} · ${r.situacao.rotulo}'
                   '${r.castrado == Castrado.sim ? ' · Castrado' : ''}'
                   '\n${_formatarData(r.dataHora)}',
                 ),
@@ -60,7 +60,7 @@ class ListaScreen extends StatelessWidget {
                     builder: (_) => DetalhesScreen(registro: r),
                   ),
                 ),
-                trailing: r.saude == EstadoSaude.ruim
+                trailing: r.precisaAtendimento
                     ? Icon(
                         Icons.healing,
                         color: Theme.of(context).colorScheme.error,

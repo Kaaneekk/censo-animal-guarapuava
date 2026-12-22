@@ -26,9 +26,11 @@ class _CadastroScreenState extends State<CadastroScreen> {
   final _form = GlobalKey<FormState>();
   final _observacao = TextEditingController();
   final _nome = TextEditingController();
+  final _raca = TextEditingController();
 
   // Chaves para rolar a tela até o campo obrigatório que faltou.
   final _chaveBairro = GlobalKey();
+  final _chaveSituacao = GlobalKey();
   final _chaveCor = GlobalKey();
 
   Especie _especie = Especie.cao;
@@ -36,8 +38,16 @@ class _CadastroScreenState extends State<CadastroScreen> {
   Sexo _sexo = Sexo.naoIdentificado;
   Castrado _castrado = Castrado.naoSei;
   Cor? _cor;
-  SituacaoTutor _tutor = SituacaoTutor.naoSei;
+  Idade _idade = Idade.naoSei;
+  Vacinacao _vacinacao = Vacinacao.naoSei;
   EstadoSaude _saude = EstadoSaude.bom;
+  bool _ferimentos = false;
+  bool _doenca = false;
+  bool _desnutricao = false;
+
+  /// Obrigatória e sem valor padrão: o voluntário precisa escolher.
+  SituacaoAnimal? _situacao;
+  FonteInformacao _fonte = FonteInformacao.observada;
   late String? _bairro = widget.repo.ultimoBairro;
   Uint8List? _foto;
 
@@ -57,6 +67,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
   @override
   void dispose() {
     _observacao.dispose();
+    _raca.dispose();
     _nome.dispose();
     super.dispose();
   }
@@ -67,7 +78,9 @@ class _CadastroScreenState extends State<CadastroScreen> {
         const SnackBar(content: Text('Preencha os campos em vermelho')),
       );
       // Leva o voluntário até o primeiro campo que faltou.
-      final chave = _bairro == null ? _chaveBairro : _chaveCor;
+      final chave = _bairro == null
+          ? _chaveBairro
+          : (_situacao == null ? _chaveSituacao : _chaveCor);
       final alvo = chave.currentContext;
       if (alvo != null) {
         Scrollable.ensureVisible(
@@ -89,7 +102,14 @@ class _CadastroScreenState extends State<CadastroScreen> {
         castrado: _castrado,
         cor: _cor!,
         saude: _saude,
-        tutor: _tutor,
+        situacao: _situacao!,
+        fonte: _fonte,
+        idade: _idade,
+        raca: _raca.text.trim(),
+        vacinacao: _vacinacao,
+        ferimentos: _ferimentos,
+        doenca: _doenca,
+        desnutricao: _desnutricao,
         bairro: _bairro!,
         dataHora: DateTime.now(),
         observacao: _observacao.text.trim(),
@@ -192,6 +212,42 @@ class _CadastroScreenState extends State<CadastroScreen> {
               onChanged: (v) => setState(() => _bairro = v),
               validator: (v) => v == null ? 'Escolha o bairro' : null,
             ),
+            const SizedBox(height: 16),
+
+            // Situação do animal: o ponto mais importante para a Comissão.
+            DropdownButtonFormField<SituacaoAnimal>(
+              key: _chaveSituacao,
+              initialValue: _situacao,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Situação do animal',
+                prefixIcon: Icon(Icons.home_outlined),
+                border: OutlineInputBorder(),
+              ),
+              items: [
+                for (final s in SituacaoAnimal.values)
+                  DropdownMenuItem(value: s, child: Text(s.rotulo)),
+              ],
+              onChanged: (v) => setState(() => _situacao = v),
+              validator: (v) => v == null ? 'Escolha a situação' : null,
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<FonteInformacao>(
+              initialValue: _fonte,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Essa informação foi...',
+                helperText:
+                    'Ex.: circula solto não quer dizer que foi abandonado',
+                prefixIcon: Icon(Icons.fact_check_outlined),
+                border: OutlineInputBorder(),
+              ),
+              items: [
+                for (final f in FonteInformacao.values)
+                  DropdownMenuItem(value: f, child: Text(f.rotulo)),
+              ],
+              onChanged: (v) => setState(() => _fonte = v!),
+            ),
             const SizedBox(height: 20),
 
             const _Titulo('Espécie'),
@@ -227,6 +283,21 @@ class _CadastroScreenState extends State<CadastroScreen> {
             ),
             const SizedBox(height: 16),
 
+            DropdownButtonFormField<Idade>(
+              initialValue: _idade,
+              decoration: const InputDecoration(
+                labelText: 'Idade aproximada',
+                prefixIcon: Icon(Icons.cake_outlined),
+                border: OutlineInputBorder(),
+              ),
+              items: [
+                for (final i in Idade.values)
+                  DropdownMenuItem(value: i, child: Text(i.rotulo)),
+              ],
+              onChanged: (v) => setState(() => _idade = v!),
+            ),
+            const SizedBox(height: 16),
+
             const _Titulo('Castrado?'),
             SegmentedButton<Castrado>(
               segments: [
@@ -235,6 +306,17 @@ class _CadastroScreenState extends State<CadastroScreen> {
               ],
               selected: {_castrado},
               onSelectionChanged: (s) => setState(() => _castrado = s.first),
+            ),
+            const SizedBox(height: 16),
+
+            const _Titulo('Vacinação (se souber)'),
+            SegmentedButton<Vacinacao>(
+              segments: [
+                for (final v in Vacinacao.values)
+                  ButtonSegment(value: v, label: Text(v.rotulo)),
+              ],
+              selected: {_vacinacao},
+              onSelectionChanged: (s) => setState(() => _vacinacao = s.first),
             ),
             const SizedBox(height: 20),
 
@@ -255,24 +337,23 @@ class _CadastroScreenState extends State<CadastroScreen> {
             ),
             const SizedBox(height: 16),
 
-            DropdownButtonFormField<SituacaoTutor>(
-              initialValue: _tutor,
+            TextFormField(
+              controller: _raca,
+              textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
-                labelText: 'Tem tutor?',
+                labelText: 'Raça (deixe vazio se for SRD)',
+                hintText: 'Ex.: Pinscher, Border Collie',
+                prefixIcon: Icon(Icons.pets),
                 border: OutlineInputBorder(),
               ),
-              items: [
-                for (final t in SituacaoTutor.values)
-                  DropdownMenuItem(value: t, child: Text(t.rotulo)),
-              ],
-              onChanged: (v) => setState(() => _tutor = v!),
             ),
             const SizedBox(height: 16),
 
             DropdownButtonFormField<EstadoSaude>(
               initialValue: _saude,
               decoration: const InputDecoration(
-                labelText: 'Estado de saúde',
+                labelText: 'Condição geral de saúde (aparente)',
+                prefixIcon: Icon(Icons.healing),
                 border: OutlineInputBorder(),
               ),
               items: [
@@ -280,6 +361,27 @@ class _CadastroScreenState extends State<CadastroScreen> {
                   DropdownMenuItem(value: s, child: Text(s.rotulo)),
               ],
               onChanged: (v) => setState(() => _saude = v!),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                FilterChip(
+                  label: const Text('Ferimentos'),
+                  selected: _ferimentos,
+                  onSelected: (v) => setState(() => _ferimentos = v),
+                ),
+                FilterChip(
+                  label: const Text('Sinais de doença'),
+                  selected: _doenca,
+                  onSelected: (v) => setState(() => _doenca = v),
+                ),
+                FilterChip(
+                  label: const Text('Desnutrição'),
+                  selected: _desnutricao,
+                  onSelected: (v) => setState(() => _desnutricao = v),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
 

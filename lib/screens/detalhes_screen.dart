@@ -41,13 +41,24 @@ class DetalhesScreen extends StatelessWidget {
           if (r.nome.isNotEmpty)
             _Linha(Icons.badge_outlined, 'Nome ou apelido', r.nome),
           _Linha(Icons.location_on_outlined, 'Bairro', r.bairro),
+          _Linha(
+            Icons.home_outlined,
+            'Situação',
+            '${r.situacao.rotulo}\nInformação: ${r.fonte.rotulo}',
+          ),
           _Linha(Icons.category_outlined, 'Espécie', r.especie.rotulo),
           _Linha(Icons.straighten, 'Porte', r.porte.rotulo),
           _Linha(Icons.wc, 'Sexo', r.sexo.rotulo),
-          _Linha(Icons.content_cut, 'Castrado', r.castrado.rotulo),
+          _Linha(Icons.cake_outlined, 'Idade aproximada', r.idade.rotulo),
           _Linha(Icons.palette_outlined, 'Cor / pelagem', r.cor.rotulo),
-          _Linha(Icons.home_outlined, 'Tutor', r.tutor.rotulo),
-          _Linha(Icons.healing, 'Saúde', r.saude.rotulo),
+          _Linha(Icons.pets, 'Raça', r.racaRotulo),
+          _Linha(Icons.content_cut, 'Castrado', r.castrado.rotulo),
+          _Linha(Icons.vaccines_outlined, 'Vacinação', r.vacinacao.rotulo),
+          _Linha(
+            Icons.healing,
+            'Saúde',
+            [r.saude.rotulo, ...r.problemasSaude].join(' · '),
+          ),
           _Linha(Icons.schedule, 'Registrado em', _formatarData(r.dataHora)),
           if (r.observacao.isNotEmpty)
             _Linha(Icons.notes, 'Observações', r.observacao),
