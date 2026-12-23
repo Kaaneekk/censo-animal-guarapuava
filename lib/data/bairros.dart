@@ -57,6 +57,11 @@ class Bairros {
   List<String> get nomes => (_lista.map((b) => b.nome).toSet().toList()
     ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase())));
 
+  /// Contorno externo de cada bairro, como pares (longitude, latitude),
+  /// para desenhar no mapa.
+  List<(String, List<(double, double)>)> get contornos =>
+      [for (final b in _lista) (b.nome, b.aneis.first)];
+
   /// Bairro onde está o ponto, ou null se estiver fora de todos.
   String? encontrar(double latitude, double longitude) {
     for (final b in _lista) {

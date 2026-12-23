@@ -93,3 +93,4 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Teste automático com endereços conhecidos (Boqueirão, Morro Alto e área rural).
 - Painel da Comissão (ícone de gráfico na tela inicial): visão geral, castração (%), situação dos animais (vulneráveis em destaque), saúde e vacinação, e tabela por bairro (total, não castrados, vulneráveis, comunitários, precisam de atendimento).
 - Cálculos separados da tela (`lib/data/indicadores.dart`) e testados.
+- Mapa do censo (ícone de mapa na tela inicial): contornos dos 26 bairros oficiais pintados de vermelho conforme a quantidade de animais do filtro; um ponto por animal com a cor da situação (legenda); filtros: todos, vulneráveis, precisam de atendimento, não castrados; tocar no ponto abre os detalhes. É o "mapa de vulnerabilidade" pedido pela Comissão (item 3).
