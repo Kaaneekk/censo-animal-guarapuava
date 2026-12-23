@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/registro_animal.dart';
 import '../widgets/icone_especie.dart';
+import '../widgets/mapa_ponto.dart';
 
 /// Mostra todos os dados de um animal registrado.
 class DetalhesScreen extends StatelessWidget {
@@ -38,6 +39,10 @@ class DetalhesScreen extends StatelessWidget {
                   ),
           ),
           const SizedBox(height: 16),
+          if (r.temLocalizacao) ...[
+            MapaPonto(latitude: r.latitude!, longitude: r.longitude!),
+            const SizedBox(height: 8),
+          ],
           if (r.nome.isNotEmpty)
             _Linha(Icons.badge_outlined, 'Nome ou apelido', r.nome),
           _Linha(Icons.location_on_outlined, 'Bairro', r.bairro),

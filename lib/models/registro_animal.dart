@@ -140,6 +140,9 @@ class RegistroAnimal {
     this.observacao = '',
     this.nome = '',
     this.criadoPor = '',
+    this.latitude,
+    this.longitude,
+    this.precisao,
     this.foto,
   });
 
@@ -172,6 +175,15 @@ class RegistroAnimal {
 
   /// Id (uid) do voluntário que fez o registro.
   final String criadoPor;
+
+  /// Localização GPS onde o animal foi visto (pode faltar se o GPS falhar).
+  final double? latitude;
+  final double? longitude;
+
+  /// Precisão do GPS em metros.
+  final double? precisao;
+
+  bool get temLocalizacao => latitude != null && longitude != null;
 
   /// Foto comprimida (JPEG). Guardada em bytes para funcionar no navegador e no celular.
   final Uint8List? foto;
@@ -212,6 +224,8 @@ class RegistroAnimal {
         'observacao': observacao,
         'nome': nome,
         'criadoPor': criadoPor,
+        'local': temLocalizacao ? GeoPoint(latitude!, longitude!) : null,
+        'precisao': precisao,
         // Provisório: a foto vai junto no documento (limite de 1 MB).
         // Na sprint 2 ela passa para o Cloud Storage.
         'foto': foto == null ? null : Blob(foto!),
@@ -243,6 +257,9 @@ class RegistroAnimal {
         observacao: (m['observacao'] as String?) ?? '',
         nome: (m['nome'] as String?) ?? '',
         criadoPor: (m['criadoPor'] as String?) ?? '',
+        latitude: (m['local'] as GeoPoint?)?.latitude,
+        longitude: (m['local'] as GeoPoint?)?.longitude,
+        precisao: (m['precisao'] as num?)?.toDouble(),
         foto: (m['foto'] as Blob?)?.bytes,
       );
 

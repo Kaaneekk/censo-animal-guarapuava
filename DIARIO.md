@@ -78,3 +78,8 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Cadastro ajustado aos pedidos da Comissão: idade aproximada, raça (vazio = SRD), vacinação, saúde com marcadores (ferimentos, doença, desnutrição), **situação do animal** com 6 opções (com tutor, comunitário, sem tutor, abandono, acolhido por ONG/protetor, lar temporário) e **fonte da informação** (confirmada, observada, relatada).
 - Tela inicial: card "Vulneráveis" (sem tutor + abandono) no lugar de "Sem tutor".
 - Leitura tolerante de registros antigos (campos novos ganham valor padrão) e testes para isso.
+- (19h40) Início do GPS (sprint 2 adiantada).
+- GPS no cadastro (`geolocator`): busca a localização ao abrir o cadastro, mostra a precisão e permite tentar de novo; se falhar, o registro pode ser salvo sem localização.
+- Localização salva no Firestore como `GeoPoint` (campo `local`) + `precisao`.
+- Mapa (OpenStreetMap, `flutter_map`) nos detalhes, com o ponto onde o animal foi visto.
+- Permissões de localização no Android.

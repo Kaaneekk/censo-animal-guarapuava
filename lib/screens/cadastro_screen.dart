@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/localizacao.dart';
 import '../data/registros_repository.dart';
 import '../models/registro_animal.dart';
 
@@ -49,6 +50,21 @@ class _CadastroScreenState extends State<CadastroScreen> {
   SituacaoAnimal? _situacao;
   FonteInformacao _fonte = FonteInformacao.observada;
   late String? _bairro = widget.repo.ultimoBairro;
+
+  /// Localização GPS: null enquanto busca.
+  ResultadoLocalizacao? _local;
+
+  @override
+  void initState() {
+    super.initState();
+    _buscarLocalizacao(); // já começa a buscar ao abrir o cadastro
+  }
+
+  Future<void> _buscarLocalizacao() async {
+    setState(() => _local = null);
+    final r = await obterLocalizacao();
+    if (mounted) setState(() => _local = r);
+  }
   Uint8List? _foto;
 
   Future<void> _escolherFoto(ImageSource origem) async {
@@ -115,6 +131,9 @@ class _CadastroScreenState extends State<CadastroScreen> {
         observacao: _observacao.text.trim(),
         nome: _nome.text.trim(),
         criadoPor: widget.usuarioAtual,
+        latitude: _local?.latitude,
+        longitude: _local?.longitude,
+        precisao: _local?.precisao,
         foto: _foto,
       ),
     );
@@ -180,6 +199,11 @@ class _CadastroScreenState extends State<CadastroScreen> {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 12),
+            _CartaoLocalizacao(
+              local: _local,
+              onTentarDeNovo: _buscarLocalizacao,
             ),
             const SizedBox(height: 16),
 
@@ -417,4 +441,50 @@ class _Titulo extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 8),
     child: Text(texto, style: Theme.of(context).textTheme.titleSmall),
   );
+}
+
+/// Mostra o estado do GPS: buscando, capturado (com precisão) ou falhou.
+class _CartaoLocalizacao extends StatelessWidget {
+  const _CartaoLocalizacao({required this.local, required this.onTentarDeNovo});
+
+  final ResultadoLocalizacao? local;
+  final VoidCallback onTentarDeNovo;
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = Theme.of(context).colorScheme;
+    final l = local;
+
+    if (l == null) {
+      return const ListTile(
+        leading: SizedBox(
+          width: 24,
+          height: 24,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+        title: Text('Buscando localização...'),
+      );
+    }
+    if (l.sucesso) {
+      return ListTile(
+        leading: Icon(Icons.my_location, color: cores.primary),
+        title: const Text('Localização capturada'),
+        subtitle: Text('Precisão de ${l.precisao!.round()} m'),
+        trailing: IconButton(
+          tooltip: 'Atualizar',
+          icon: const Icon(Icons.refresh),
+          onPressed: onTentarDeNovo,
+        ),
+      );
+    }
+    return ListTile(
+      leading: Icon(Icons.location_off, color: cores.error),
+      title: Text(l.erro!),
+      subtitle: const Text('O registro pode ser salvo mesmo assim.'),
+      trailing: TextButton(
+        onPressed: onTentarDeNovo,
+        child: const Text('Tentar de novo'),
+      ),
+    );
+  }
 }

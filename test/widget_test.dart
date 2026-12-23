@@ -23,6 +23,9 @@ RegistroAnimal _gato(String id) => RegistroAnimal(
       dataHora: DateTime(2026, 12, 18),
       nome: 'Frajola',
       criadoPor: 'voluntario-1',
+      latitude: -25.3935,
+      longitude: -51.4562,
+      precisao: 12,
     );
 
 void main() {
@@ -69,6 +72,8 @@ void main() {
     expect(copia.idade, Idade.adulto);
     expect(copia.desnutricao, isTrue);
     expect(copia.racaRotulo, 'SRD');
+    expect(copia.latitude, -25.3935);
+    expect(copia.longitude, -51.4562);
   });
 
   test('Registro antigo (sem campos novos) é lido com valores padrão', () {

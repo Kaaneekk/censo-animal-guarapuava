@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- GPS para registrar onde o animal foi visto -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Mapa (OpenStreetMap) e Firebase -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="censo_animal"
         android:name="${applicationName}"
