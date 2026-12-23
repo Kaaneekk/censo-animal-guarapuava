@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/bairros.dart';
 import '../data/localizacao.dart';
 import '../data/registros_repository.dart';
 import '../models/registro_animal.dart';
@@ -49,7 +50,19 @@ class _CadastroScreenState extends State<CadastroScreen> {
   /// Obrigatória e sem valor padrão: o voluntário precisa escolher.
   SituacaoAnimal? _situacao;
   FonteInformacao _fonte = FonteInformacao.observada;
-  late String? _bairro = widget.repo.ultimoBairro;
+  late final List<String> _opcoesBairro = [
+    ...Bairros.oficiais.nomes,
+    Bairros.foraDaArea,
+  ];
+
+  /// Começa com o último bairro usado (se ele existir na lista oficial).
+  late String? _bairro = _opcoesBairro.contains(widget.repo.ultimoBairro)
+      ? widget.repo.ultimoBairro
+      : null;
+
+  /// true quando o bairro veio do GPS; false quando o voluntário escolheu.
+  bool _bairroDoGps = false;
+  bool _bairroEscolhidoAMao = false;
 
   /// Localização GPS: null enquanto busca.
   ResultadoLocalizacao? _local;
@@ -63,7 +76,17 @@ class _CadastroScreenState extends State<CadastroScreen> {
   Future<void> _buscarLocalizacao() async {
     setState(() => _local = null);
     final r = await obterLocalizacao();
-    if (mounted) setState(() => _local = r);
+    if (!mounted) return;
+    setState(() {
+      _local = r;
+      // Preenche o bairro pelo GPS, a não ser que o voluntário já tenha
+      // escolhido à mão nesta tela.
+      if (r.sucesso && !_bairroEscolhidoAMao) {
+        _bairro = Bairros.oficiais.encontrar(r.latitude!, r.longitude!) ??
+            Bairros.foraDaArea;
+        _bairroDoGps = true;
+      }
+    });
   }
   Uint8List? _foto;
 
@@ -219,22 +242,34 @@ class _CadastroScreenState extends State<CadastroScreen> {
             ),
             const SizedBox(height: 16),
 
-            // Bairro: depois virá automático pelo GPS.
-            DropdownButtonFormField<String>(
+            // Bairro: preenchido pelo GPS (bairros oficiais do IBGE);
+            // o voluntário confere e pode trocar.
+            KeyedSubtree(
               key: _chaveBairro,
-              initialValue: _bairro,
-              decoration: const InputDecoration(
-                labelText: 'Bairro',
-                helperText: 'Depois será preenchido pelo GPS',
-                prefixIcon: Icon(Icons.location_on_outlined),
-                border: OutlineInputBorder(),
+              child: DropdownButtonFormField<String>(
+                // A key muda quando o GPS preenche, para o campo se atualizar.
+                key: ValueKey('bairro-$_bairro'),
+                initialValue: _bairro,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: 'Bairro',
+                  helperText: _bairroDoGps
+                      ? 'Preenchido pelo GPS — confira'
+                      : 'Escolha o bairro',
+                  prefixIcon: const Icon(Icons.location_on_outlined),
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  for (final b in _opcoesBairro)
+                    DropdownMenuItem(value: b, child: Text(b)),
+                ],
+                onChanged: (v) => setState(() {
+                  _bairro = v;
+                  _bairroDoGps = false;
+                  _bairroEscolhidoAMao = true;
+                }),
+                validator: (v) => v == null ? 'Escolha o bairro' : null,
               ),
-              items: [
-                for (final b in RegistrosRepository.bairros)
-                  DropdownMenuItem(value: b, child: Text(b)),
-              ],
-              onChanged: (v) => setState(() => _bairro = v),
-              validator: (v) => v == null ? 'Escolha o bairro' : null,
             ),
             const SizedBox(height: 16),
 

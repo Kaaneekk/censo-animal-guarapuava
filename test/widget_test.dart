@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:censo_animal/data/bairros.dart';
 import 'package:censo_animal/data/registros_repository.dart';
 import 'package:censo_animal/main.dart';
 import 'package:censo_animal/screens/home_screen.dart';
@@ -92,5 +95,17 @@ void main() {
     expect(r.situacao, SituacaoAnimal.semTutor);
     expect(r.idade, Idade.naoSei);
     expect(r.vacinacao, Vacinacao.naoSei);
+  });
+
+  test('Bairro pelo GPS com o arquivo oficial do IBGE', () {
+    final bairros = Bairros.deGeoJson(
+      File('assets/bairros_guarapuava.geojson').readAsStringSync(),
+    );
+    expect(bairros.nomes.length, 26);
+    // Endereços conhecidos (coordenadas do OpenStreetMap).
+    expect(bairros.encontrar(-25.4083932, -51.4799138), 'Boqueirão');
+    expect(bairros.encontrar(-25.3829772, -51.4434651), 'Morro Alto');
+    // Área rural, fora dos bairros.
+    expect(bairros.encontrar(-25.55, -51.48), isNull);
   });
 }

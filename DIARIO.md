@@ -85,3 +85,9 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Permissões de localização no Android.
 - Problema encontrado: celular continuava com a versão antiga do app. Causa: o Firebase Hosting guarda os arquivos em cache por 1 hora. Solução: cabeçalho `Cache-Control: no-cache` para HTML/JS/JSON no `firebase.json` (o navegador sempre confere se há versão nova).
 - Teste no celular: GPS funcionando (precisão baixa dentro de casa; testar ao ar livre). Ideia: guardar a melhor leitura do GPS por alguns segundos em vez da primeira.
+
+## 23/12/2026 (16h29–)
+- Bairros oficiais: Malha de Bairros do IBGE (Censo 2022, arquivo do PR). Recortados os 26 bairros de Guarapuava, contornos simplificados e salvos em `assets/bairros_guarapuava.geojson` (57 KB). Arquivo original em `dados_brutos/` (fora do Git).
+- Bairro automático pelo GPS: o app confere em qual contorno o ponto caiu (algoritmo do "raio"), sem internet. Se cair fora, marca "Fora da área urbana (distrito/rural)". O voluntário confere e pode trocar.
+- A lista de bairros do cadastro passou a ser a oficial (no lugar dos 10 de exemplo).
+- Teste automático com endereços conhecidos (Boqueirão, Morro Alto e área rural).

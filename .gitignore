@@ -28,3 +28,6 @@ firebase-debug.log
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Arquivos de mapa originais (grandes); só o recorte de Guarapuava vai para assets/
+dados_brutos/

@@ -3,12 +3,16 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'data/bairros.dart';
 import 'firebase_options.dart';
 import 'screens/portao_login.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // Bairros oficiais (vão dentro do app, funcionam sem internet).
+  await Bairros.carregar();
 
   // Guarda os dados no aparelho para funcionar sem internet.
   FirebaseFirestore.instance.settings =

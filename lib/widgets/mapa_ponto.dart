@@ -44,10 +44,17 @@ class MapaPonto extends StatelessWidget {
                 ),
               ],
             ),
-            const RichAttributionWidget(
-              attributions: [
-                TextSourceAttribution('OpenStreetMap contributors'),
-              ],
+            // Crédito obrigatório do OpenStreetMap (texto simples no canto).
+            Align(
+              alignment: Alignment.bottomRight,
+              child: Container(
+                color: Colors.white70,
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                child: const Text(
+                  '© OpenStreetMap',
+                  style: TextStyle(fontSize: 10, color: Colors.black87),
+                ),
+              ),
             ),
           ],
         ),

@@ -22,20 +22,6 @@ class RegistrosRepository extends ChangeNotifier {
     });
   }
 
-  /// Lista de exemplo. A lista oficial virá do mapa de bairros da comissão.
-  static const bairros = [
-    'Centro',
-    'Batel',
-    'Trianon',
-    'Santa Cruz',
-    'Primavera',
-    'Boqueirão',
-    'Morro Alto',
-    'Vila Carli',
-    'Bonsucesso',
-    'Industrial',
-  ];
-
   final FirebaseFirestore _db;
   late final StreamSubscription<QuerySnapshot<Map<String, dynamic>>>
       _assinatura;
