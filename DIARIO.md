@@ -73,7 +73,7 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Teste da aprovação: conta nova caiu em "Aguardando aprovação"; ao marcar `aprovado: true` no console, o app liberou na hora. Regras publicadas e nova versão no Hosting.
 - Resposta do prof. Helton (sáb., 19/12): repassou as perguntas à comissão, que vai discuti-las na última reunião do ano (segunda, 21/12, à tarde) e depois ele repassa as respostas.
 
-## 22/12/2026 (16h33–)
+## 22/12/2026 (16h33–23h05, pausa de ~30 min para jantar)
 - Documento da Comissão (`docs/CENSO ANIMAL.pdf`) recebido e analisado; comparação com o app em `docs/requisitos-comissao.md`.
 - Cadastro ajustado aos pedidos da Comissão: idade aproximada, raça (vazio = SRD), vacinação, saúde com marcadores (ferimentos, doença, desnutrição), **situação do animal** com 6 opções (com tutor, comunitário, sem tutor, abandono, acolhido por ONG/protetor, lar temporário) e **fonte da informação** (confirmada, observada, relatada).
 - Tela inicial: card "Vulneráveis" (sem tutor + abandono) no lugar de "Sem tutor".
@@ -84,3 +84,4 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Mapa (OpenStreetMap, `flutter_map`) nos detalhes, com o ponto onde o animal foi visto.
 - Permissões de localização no Android.
 - Problema encontrado: celular continuava com a versão antiga do app. Causa: o Firebase Hosting guarda os arquivos em cache por 1 hora. Solução: cabeçalho `Cache-Control: no-cache` para HTML/JS/JSON no `firebase.json` (o navegador sempre confere se há versão nova).
+- Teste no celular: GPS funcionando (precisão baixa dentro de casa; testar ao ar livre). Ideia: guardar a melhor leitura do GPS por alguns segundos em vez da primeira.
