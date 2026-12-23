@@ -83,3 +83,4 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Localização salva no Firestore como `GeoPoint` (campo `local`) + `precisao`.
 - Mapa (OpenStreetMap, `flutter_map`) nos detalhes, com o ponto onde o animal foi visto.
 - Permissões de localização no Android.
+- Problema encontrado: celular continuava com a versão antiga do app. Causa: o Firebase Hosting guarda os arquivos em cache por 1 hora. Solução: cabeçalho `Cache-Control: no-cache` para HTML/JS/JSON no `firebase.json` (o navegador sempre confere se há versão nova).
