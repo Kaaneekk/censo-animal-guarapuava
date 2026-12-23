@@ -91,3 +91,5 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Bairro automático pelo GPS: o app confere em qual contorno o ponto caiu (algoritmo do "raio"), sem internet. Se cair fora, marca "Fora da área urbana (distrito/rural)". O voluntário confere e pode trocar.
 - A lista de bairros do cadastro passou a ser a oficial (no lugar dos 10 de exemplo).
 - Teste automático com endereços conhecidos (Boqueirão, Morro Alto e área rural).
+- Painel da Comissão (ícone de gráfico na tela inicial): visão geral, castração (%), situação dos animais (vulneráveis em destaque), saúde e vacinação, e tabela por bairro (total, não castrados, vulneráveis, comunitários, precisam de atendimento).
+- Cálculos separados da tela (`lib/data/indicadores.dart`) e testados.

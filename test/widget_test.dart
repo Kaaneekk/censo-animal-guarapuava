@@ -5,6 +5,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:censo_animal/data/bairros.dart';
+import 'package:censo_animal/data/indicadores.dart';
 import 'package:censo_animal/data/registros_repository.dart';
 import 'package:censo_animal/main.dart';
 import 'package:censo_animal/screens/home_screen.dart';
@@ -107,5 +108,41 @@ void main() {
     expect(bairros.encontrar(-25.3829772, -51.4434651), 'Morro Alto');
     // Área rural, fora dos bairros.
     expect(bairros.encontrar(-25.55, -51.48), isNull);
+  });
+
+  test('Indicadores do painel: percentuais e resumo por bairro', () {
+    RegistroAnimal r(String bairro, Castrado c, SituacaoAnimal s,
+            {bool ferido = false}) =>
+        RegistroAnimal(
+          id: bairro + c.name + s.name,
+          especie: Especie.cao,
+          porte: Porte.medio,
+          sexo: Sexo.macho,
+          castrado: c,
+          cor: Cor.caramelo,
+          saude: EstadoSaude.bom,
+          ferimentos: ferido,
+          situacao: s,
+          bairro: bairro,
+          dataHora: DateTime(2026, 12, 23),
+        );
+
+    final ind = Indicadores.de([
+      r('Centro', Castrado.sim, SituacaoAnimal.comunitario),
+      r('Centro', Castrado.nao, SituacaoAnimal.abandono, ferido: true),
+      r('Centro', Castrado.naoSei, SituacaoAnimal.semTutor),
+      r('Batel', Castrado.nao, SituacaoAnimal.comTutor),
+    ]);
+
+    expect(ind.total, 4);
+    expect(ind.castrados, 1);
+    expect(ind.naoCastrados, 2);
+    expect(ind.castracaoDesconhecida, 1);
+    expect(ind.pct(ind.naoCastrados), 50);
+    expect(ind.vulneraveis, 2); // abandono + sem tutor
+    expect(ind.precisamAtendimento, 1);
+    expect(ind.porBairro.first.bairro, 'Centro');
+    expect(ind.porBairro.first.total, 3);
+    expect(ind.porBairro.first.comunitarios, 1);
   });
 }

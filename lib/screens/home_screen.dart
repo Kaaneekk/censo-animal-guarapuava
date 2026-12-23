@@ -5,6 +5,7 @@ import '../data/registros_repository.dart';
 import '../models/registro_animal.dart';
 import 'cadastro_screen.dart';
 import 'lista_screen.dart';
+import 'painel_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -28,6 +29,13 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Censo Animal Guarapuava'),
         actions: [
+          IconButton(
+            tooltip: 'Painel da Comissão',
+            icon: const Icon(Icons.insights),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => PainelScreen(repo: repo)),
+            ),
+          ),
           if (onSair != null)
             IconButton(
               tooltip: 'Sair',
