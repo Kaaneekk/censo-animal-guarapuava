@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/exportar_csv.dart';
 import '../data/indicadores.dart';
 import '../data/registros_repository.dart';
 import '../models/registro_animal.dart';
+import '../plataforma/baixar_arquivo.dart';
 
 /// Painel de indicadores para a Comissão (item 4 do documento da Comissão).
 class PainelScreen extends StatelessWidget {
@@ -10,10 +12,21 @@ class PainelScreen extends StatelessWidget {
 
   final RegistrosRepository repo;
 
+  void _exportar(BuildContext context) => _exportarRegistros(context, repo);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Painel da Comissão')),
+      appBar: AppBar(
+        title: const Text('Painel da Comissão'),
+        actions: [
+          IconButton(
+            tooltip: 'Baixar planilha (CSV)',
+            icon: const Icon(Icons.download),
+            onPressed: () => _exportar(context),
+          ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: repo,
         builder: (context, _) {
@@ -57,6 +70,24 @@ class PainelScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Baixa todos os registros numa planilha (abre no Excel).
+void _exportarRegistros(BuildContext context, RegistrosRepository repo) {
+  final hoje = DateTime.now();
+  String dois(int n) => n.toString().padLeft(2, '0');
+  final nome =
+      'censo-animal-${hoje.year}-${dois(hoje.month)}-${dois(hoje.day)}.csv';
+  final ok = baixarArquivo(
+    nome,
+    gerarCsv(repo.registros),
+    'text/csv;charset=utf-8',
+  );
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+    content: Text(ok
+        ? 'Planilha baixada: $nome (${repo.total} registros)'
+        : 'Exportação disponível só no navegador por enquanto.'),
+  ));
 }
 
 class _Secao extends StatelessWidget {

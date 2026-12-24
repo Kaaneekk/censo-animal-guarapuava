@@ -94,3 +94,5 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Painel da Comissão (ícone de gráfico na tela inicial): visão geral, castração (%), situação dos animais (vulneráveis em destaque), saúde e vacinação, e tabela por bairro (total, não castrados, vulneráveis, comunitários, precisam de atendimento).
 - Cálculos separados da tela (`lib/data/indicadores.dart`) e testados.
 - Mapa do censo (ícone de mapa na tela inicial): contornos dos 26 bairros oficiais pintados de vermelho conforme a quantidade de animais do filtro; um ponto por animal com a cor da situação (legenda); filtros: todos, vulneráveis, precisam de atendimento, não castrados; tocar no ponto abre os detalhes. É o "mapa de vulnerabilidade" pedido pela Comissão (item 3).
+- Exportação para planilha: botão de download no painel gera um CSV (separador ";" e BOM UTF-8 para abrir certo no Excel em português). Foto e id do voluntário ficam fora da planilha (proteção de dados).
+- Download no navegador com `package:web` e importação condicional (`lib/plataforma/`), para não quebrar o Android nativo.

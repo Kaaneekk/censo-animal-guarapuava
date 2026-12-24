@@ -5,6 +5,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:censo_animal/data/bairros.dart';
+import 'package:censo_animal/data/exportar_csv.dart';
 import 'package:censo_animal/data/indicadores.dart';
 import 'package:censo_animal/data/registros_repository.dart';
 import 'package:censo_animal/main.dart';
@@ -144,5 +145,29 @@ void main() {
     expect(ind.porBairro.first.bairro, 'Centro');
     expect(ind.porBairro.first.total, 3);
     expect(ind.porBairro.first.comunitarios, 1);
+  });
+
+  test('Planilha CSV: cabeçalho, separador e textos com ponto e vírgula', () {
+    final csv = gerarCsv([
+      RegistroAnimal(
+        id: 'a',
+        especie: Especie.gato,
+        porte: Porte.pequeno,
+        sexo: Sexo.femea,
+        castrado: Castrado.sim,
+        cor: Cor.preto,
+        saude: EstadoSaude.bom,
+        situacao: SituacaoAnimal.comunitario,
+        bairro: 'Centro',
+        dataHora: DateTime(2026, 12, 23, 20, 5),
+        observacao: 'Fica na praça; come no bar',
+      ),
+    ]);
+    final linhas = csv.trim().split('\r\n');
+    expect(csv.startsWith('\uFEFF'), isTrue);
+    expect(linhas.length, 2);
+    expect(linhas[0], contains('Situação;Fonte da informação'));
+    expect(linhas[1], startsWith('23/12/2026 20:05;Centro;Comunitário'));
+    expect(linhas[1], contains('"Fica na praça; come no bar"'));
   });
 }
