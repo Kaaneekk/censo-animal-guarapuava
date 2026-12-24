@@ -4,25 +4,50 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Voluntário logado E aprovado pela comissão (campo aprovado == true).
-    function voluntarioAprovado() {
-      let doc = /databases/$(database)/documents/voluntarios/$(request.auth.uid);
+    function cadastroDoUsuario() {
+      return get(/databases/$(database)/documents/voluntarios/$(request.auth.uid)).data;
+    }
+
+    function temCadastro() {
       return request.auth != null
-        && exists(doc)
-        && get(doc).data.aprovado == true;
+        && exists(/databases/$(database)/documents/voluntarios/$(request.auth.uid));
+    }
+
+    // Voluntário logado E aprovado pela comissão.
+    function voluntarioAprovado() {
+      return temCadastro() && cadastroDoUsuario().aprovado == true;
+    }
+
+    // Perfil salvo no cadastro (sem perfil = voluntário).
+    function papel() {
+      return cadastroDoUsuario().get('papel', 'voluntario');
+    }
+
+    function ehAdmin() {
+      return voluntarioAprovado() && papel() == 'admin';
     }
 
     match /voluntarios/{uid} {
-      // Cada um só vê o próprio cadastro.
-      allow read: if request.auth != null && request.auth.uid == uid;
+      // Cada um vê o próprio cadastro; o administrador vê todos.
+      allow read: if request.auth != null
+        && (request.auth.uid == uid || ehAdmin());
 
-      // Na primeira entrada o app cria o cadastro, sempre como NÃO aprovado.
+      // Na primeira entrada o app cria o cadastro, sempre NÃO aprovado e sem perfil.
       allow create: if request.auth != null
         && request.auth.uid == uid
-        && request.resource.data.aprovado == false;
+        && request.resource.data.aprovado == false
+        && !('papel' in request.resource.data);
 
-      // Aprovar ou remover é com a comissão (pelo console, por enquanto).
-      allow update, delete: if false;
+      // Só o administrador aprova e define perfis, mexendo só nesses dois campos,
+      // e nunca no próprio cadastro (para não se trancar fora).
+      allow update: if ehAdmin()
+        && request.auth.uid != uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['aprovado', 'papel'])
+        && request.resource.data.get('papel', 'voluntario')
+             in ['voluntario', 'coordenador', 'admin'];
+
+      allow delete: if false;
     }
 
     match /registros/{registroId} {

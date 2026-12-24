@@ -3,11 +3,11 @@ import 'package:geolocator/geolocator.dart';
 /// Resultado da tentativa de pegar a localização do aparelho.
 class ResultadoLocalizacao {
   const ResultadoLocalizacao.ok(this.latitude, this.longitude, this.precisao)
-      : erro = null;
+    : erro = null;
   const ResultadoLocalizacao.falha(this.erro)
-      : latitude = null,
-        longitude = null,
-        precisao = null;
+    : latitude = null,
+      longitude = null,
+      precisao = null;
 
   final double? latitude;
   final double? longitude;
@@ -28,7 +28,8 @@ Future<ResultadoLocalizacao> obterLocalizacao() async {
   try {
     if (!await Geolocator.isLocationServiceEnabled()) {
       return const ResultadoLocalizacao.falha(
-          'A localização do celular está desligada.');
+        'A localização do celular está desligada.',
+      );
     }
 
     var permissao = await Geolocator.checkPermission();
@@ -37,11 +38,13 @@ Future<ResultadoLocalizacao> obterLocalizacao() async {
     }
     if (permissao == LocationPermission.denied) {
       return const ResultadoLocalizacao.falha(
-          'Permissão de localização negada.');
+        'Permissão de localização negada.',
+      );
     }
     if (permissao == LocationPermission.deniedForever) {
       return const ResultadoLocalizacao.falha(
-          'Localização bloqueada. Libere nas configurações do celular.');
+        'Localização bloqueada. Libere nas configurações do celular.',
+      );
     }
 
     final pos = await Geolocator.getCurrentPosition(
@@ -53,6 +56,7 @@ Future<ResultadoLocalizacao> obterLocalizacao() async {
     return ResultadoLocalizacao.ok(pos.latitude, pos.longitude, pos.accuracy);
   } catch (e) {
     return const ResultadoLocalizacao.falha(
-        'Não foi possível pegar a localização.');
+      'Não foi possível pegar a localização.',
+    );
   }
 }

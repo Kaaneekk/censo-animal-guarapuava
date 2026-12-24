@@ -4,24 +4,22 @@ import '../models/registro_animal.dart';
 /// Classe "pura" (sem tela e sem banco) para ser fácil de testar.
 class Indicadores {
   Indicadores.de(List<RegistroAnimal> registros)
-      : total = registros.length,
-        caes = _contar(registros, (r) => r.especie == Especie.cao),
-        gatos = _contar(registros, (r) => r.especie == Especie.gato),
-        castrados = _contar(registros, (r) => r.castrado == Castrado.sim),
-        naoCastrados = _contar(registros, (r) => r.castrado == Castrado.nao),
-        vacinados =
-            _contar(registros, (r) => r.vacinacao == Vacinacao.vacinado),
-        vulneraveis = _contar(registros, (r) => r.situacao.vulneravel),
-        precisamAtendimento =
-            _contar(registros, (r) => r.precisaAtendimento),
-        ferimentos = _contar(registros, (r) => r.ferimentos),
-        doenca = _contar(registros, (r) => r.doenca),
-        desnutricao = _contar(registros, (r) => r.desnutricao),
-        porSituacao = {
-          for (final s in SituacaoAnimal.values)
-            s: _contar(registros, (r) => r.situacao == s),
-        },
-        porBairro = _porBairro(registros);
+    : total = registros.length,
+      caes = _contar(registros, (r) => r.especie == Especie.cao),
+      gatos = _contar(registros, (r) => r.especie == Especie.gato),
+      castrados = _contar(registros, (r) => r.castrado == Castrado.sim),
+      naoCastrados = _contar(registros, (r) => r.castrado == Castrado.nao),
+      vacinados = _contar(registros, (r) => r.vacinacao == Vacinacao.vacinado),
+      vulneraveis = _contar(registros, (r) => r.situacao.vulneravel),
+      precisamAtendimento = _contar(registros, (r) => r.precisaAtendimento),
+      ferimentos = _contar(registros, (r) => r.ferimentos),
+      doenca = _contar(registros, (r) => r.doenca),
+      desnutricao = _contar(registros, (r) => r.desnutricao),
+      porSituacao = {
+        for (final s in SituacaoAnimal.values)
+          s: _contar(registros, (r) => r.situacao == s),
+      },
+      porBairro = _porBairro(registros);
 
   final int total;
   final int caes;
@@ -45,8 +43,9 @@ class Indicadores {
   double pct(int parte) => total == 0 ? 0 : parte * 100 / total;
 
   static int _contar(
-          List<RegistroAnimal> lista, bool Function(RegistroAnimal) cond) =>
-      lista.where(cond).length;
+    List<RegistroAnimal> lista,
+    bool Function(RegistroAnimal) cond,
+  ) => lista.where(cond).length;
 
   static List<ResumoBairro> _porBairro(List<RegistroAnimal> lista) {
     final grupos = <String, List<RegistroAnimal>>{};
@@ -58,11 +57,12 @@ class Indicadores {
         ResumoBairro(
           bairro: e.key,
           total: e.value.length,
-          naoCastrados:
-              _contar(e.value, (r) => r.castrado == Castrado.nao),
+          naoCastrados: _contar(e.value, (r) => r.castrado == Castrado.nao),
           vulneraveis: _contar(e.value, (r) => r.situacao.vulneravel),
           comunitarios: _contar(
-              e.value, (r) => r.situacao == SituacaoAnimal.comunitario),
+            e.value,
+            (r) => r.situacao == SituacaoAnimal.comunitario,
+          ),
           precisamAtendimento: _contar(e.value, (r) => r.precisaAtendimento),
         ),
     ]..sort((a, b) => b.total.compareTo(a.total));

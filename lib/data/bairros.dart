@@ -18,8 +18,9 @@ class Bairros {
 
   /// Lê o arquivo de bairros. Chamado uma vez no main().
   static Future<void> carregar() async {
-    final texto =
-        await rootBundle.loadString('assets/bairros_guarapuava.geojson');
+    final texto = await rootBundle.loadString(
+      'assets/bairros_guarapuava.geojson',
+    );
     _oficiais = Bairros.deGeoJson(texto);
   }
 
@@ -36,16 +37,18 @@ class Bairros {
         _ => <List>[],
       };
       for (final p in poligonos) {
-        lista.add(_Bairro(nome, [
-          for (final anel in p)
-            [
-              for (final ponto in anel as List)
-                (
-                  (ponto as List)[0].toDouble() as double,
-                  ponto[1].toDouble() as double,
-                ),
-            ],
-        ]));
+        lista.add(
+          _Bairro(nome, [
+            for (final anel in p)
+              [
+                for (final ponto in anel as List)
+                  (
+                    (ponto as List)[0].toDouble() as double,
+                    ponto[1].toDouble() as double,
+                  ),
+              ],
+          ]),
+        );
       }
     }
     return Bairros._(lista);
@@ -54,13 +57,15 @@ class Bairros {
   final List<_Bairro> _lista;
 
   /// Nomes em ordem alfabética, sem repetição.
-  List<String> get nomes => (_lista.map((b) => b.nome).toSet().toList()
-    ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase())));
+  List<String> get nomes =>
+      (_lista.map((b) => b.nome).toSet().toList()
+        ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase())));
 
   /// Contorno externo de cada bairro, como pares (longitude, latitude),
   /// para desenhar no mapa.
-  List<(String, List<(double, double)>)> get contornos =>
-      [for (final b in _lista) (b.nome, b.aneis.first)];
+  List<(String, List<(double, double)>)> get contornos => [
+    for (final b in _lista) (b.nome, b.aneis.first),
+  ];
 
   /// Bairro onde está o ponto, ou null se estiver fora de todos.
   String? encontrar(double latitude, double longitude) {
@@ -104,8 +109,8 @@ class _Bairro {
     for (var i = 0, j = anel.length - 1; i < anel.length; j = i++) {
       final (xi, yi) = anel[i];
       final (xj, yj) = anel[j];
-      final cruza = (yi > y) != (yj > y) &&
-          x < (xj - xi) * (y - yi) / (yj - yi) + xi;
+      final cruza =
+          (yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi;
       if (cruza) dentro = !dentro;
     }
     return dentro;

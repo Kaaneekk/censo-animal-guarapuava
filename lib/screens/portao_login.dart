@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/registros_repository.dart';
+import '../models/papel.dart';
 import 'aguardando_screen.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
@@ -58,8 +59,9 @@ class _VerificaAprovacao extends StatefulWidget {
 }
 
 class _VerificaAprovacaoState extends State<_VerificaAprovacao> {
-  late final DocumentReference<Map<String, dynamic>> _doc =
-      widget.db.collection('voluntarios').doc(widget.usuario.uid);
+  late final DocumentReference<Map<String, dynamic>> _doc = widget.db
+      .collection('voluntarios')
+      .doc(widget.usuario.uid);
 
   @override
   void initState() {
@@ -94,6 +96,7 @@ class _VerificaAprovacaoState extends State<_VerificaAprovacao> {
         }
         return _AppDoUsuario(
           uid: widget.usuario.uid,
+          papel: Papel.deNome(snap.data!.data()?['papel']),
           auth: widget.auth,
           db: widget.db,
         );
@@ -105,9 +108,15 @@ class _VerificaAprovacaoState extends State<_VerificaAprovacao> {
 /// Cria o repositório só depois da aprovação: as regras do Firestore
 /// bloqueiam a leitura dos registros por quem não foi aprovado.
 class _AppDoUsuario extends StatefulWidget {
-  const _AppDoUsuario({required this.uid, required this.auth, required this.db});
+  const _AppDoUsuario({
+    required this.uid,
+    required this.papel,
+    required this.auth,
+    required this.db,
+  });
 
   final String uid;
+  final Papel papel;
   final FirebaseAuth auth;
   final FirebaseFirestore db;
 
@@ -129,6 +138,8 @@ class _AppDoUsuarioState extends State<_AppDoUsuario> {
     return HomeScreen(
       repo: _repo,
       usuarioAtual: widget.uid,
+      papel: widget.papel,
+      db: widget.db,
       onSair: widget.auth.signOut,
     );
   }

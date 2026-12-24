@@ -15,8 +15,9 @@ Future<void> main() async {
   await Bairros.carregar();
 
   // Guarda os dados no aparelho para funcionar sem internet.
-  FirebaseFirestore.instance.settings =
-      const Settings(persistenceEnabled: true);
+  FirebaseFirestore.instance.settings = const Settings(
+    persistenceEnabled: true,
+  );
 
   runApp(
     CensoAnimalApp(

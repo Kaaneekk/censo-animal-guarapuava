@@ -96,3 +96,6 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Mapa do censo (ícone de mapa na tela inicial): contornos dos 26 bairros oficiais pintados de vermelho conforme a quantidade de animais do filtro; um ponto por animal com a cor da situação (legenda); filtros: todos, vulneráveis, precisam de atendimento, não castrados; tocar no ponto abre os detalhes. É o "mapa de vulnerabilidade" pedido pela Comissão (item 3).
 - Exportação para planilha: botão de download no painel gera um CSV (separador ";" e BOM UTF-8 para abrir certo no Excel em português). Foto e id do voluntário ficam fora da planilha (proteção de dados).
 - Download no navegador com `package:web` e importação condicional (`lib/plataforma/`), para não quebrar o Android nativo.
+- Perfis de acesso (pedido da Comissão): voluntário (cadastra), coordenador (também vê painel e mapa) e administrador (também aprova voluntários e define perfis). Campo `papel` em `voluntarios/{uid}`.
+- Tela "Voluntários" para o administrador: pendentes primeiro, interruptor de aprovação e escolha do perfil. Ninguém altera o próprio acesso.
+- Regras do Firestore atualizadas: só o administrador lê todos os cadastros e altera apenas `aprovado` e `papel`; ninguém cria o próprio cadastro já com perfil.

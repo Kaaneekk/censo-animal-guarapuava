@@ -4,6 +4,6 @@ import '../models/registro_animal.dart';
 
 /// Ícone de cada espécie (o Material Icons não tem gato).
 FaIconData iconeDaEspecie(Especie especie) => switch (especie) {
-      Especie.cao => FontAwesomeIcons.dog,
-      Especie.gato => FontAwesomeIcons.cat,
-    };
+  Especie.cao => FontAwesomeIcons.dog,
+  Especie.gato => FontAwesomeIcons.cat,
+};

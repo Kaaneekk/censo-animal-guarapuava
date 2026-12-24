@@ -82,12 +82,14 @@ class _CadastroScreenState extends State<CadastroScreen> {
       // Preenche o bairro pelo GPS, a não ser que o voluntário já tenha
       // escolhido à mão nesta tela.
       if (r.sucesso && !_bairroEscolhidoAMao) {
-        _bairro = Bairros.oficiais.encontrar(r.latitude!, r.longitude!) ??
+        _bairro =
+            Bairros.oficiais.encontrar(r.latitude!, r.longitude!) ??
             Bairros.foraDaArea;
         _bairroDoGps = true;
       }
     });
   }
+
   Uint8List? _foto;
 
   Future<void> _escolherFoto(ImageSource origem) async {
@@ -184,282 +186,282 @@ class _CadastroScreenState extends State<CadastroScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-            // Foto do animal
-            Container(
-              height: 220,
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                color: cores.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
+              // Foto do animal
+              Container(
+                height: 220,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: cores.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: _foto != null
+                    ? Image.memory(_foto!, fit: BoxFit.contain)
+                    : const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.photo_camera_outlined, size: 48),
+                          SizedBox(height: 8),
+                          Text('Tire ou escolha uma foto do animal'),
+                        ],
+                      ),
               ),
-              child: _foto != null
-                  ? Image.memory(_foto!, fit: BoxFit.contain)
-                  : const Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.photo_camera_outlined, size: 48),
-                        SizedBox(height: 8),
-                        Text('Tire ou escolha uma foto do animal'),
-                      ],
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _escolherFoto(ImageSource.camera),
+                      icon: const Icon(Icons.photo_camera),
+                      label: const Text('Câmera'),
                     ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _escolherFoto(ImageSource.camera),
-                    icon: const Icon(Icons.photo_camera),
-                    label: const Text('Câmera'),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _escolherFoto(ImageSource.gallery),
-                    icon: const Icon(Icons.photo_library),
-                    label: const Text('Galeria'),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _escolherFoto(ImageSource.gallery),
+                      icon: const Icon(Icons.photo_library),
+                      label: const Text('Galeria'),
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _CartaoLocalizacao(
-              local: _local,
-              onTentarDeNovo: _buscarLocalizacao,
-            ),
-            const SizedBox(height: 16),
-
-            TextFormField(
-              controller: _nome,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Nome ou apelido (se souber)',
-                hintText: 'Ex.: Pretinho da praça',
-                prefixIcon: Icon(Icons.badge_outlined),
-                border: OutlineInputBorder(),
+                ],
               ),
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 12),
+              _CartaoLocalizacao(
+                local: _local,
+                onTentarDeNovo: _buscarLocalizacao,
+              ),
+              const SizedBox(height: 16),
 
-            // Bairro: preenchido pelo GPS (bairros oficiais do IBGE);
-            // o voluntário confere e pode trocar.
-            KeyedSubtree(
-              key: _chaveBairro,
-              child: DropdownButtonFormField<String>(
-                // A key muda quando o GPS preenche, para o campo se atualizar.
-                key: ValueKey('bairro-$_bairro'),
-                initialValue: _bairro,
+              TextFormField(
+                controller: _nome,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                  labelText: 'Nome ou apelido (se souber)',
+                  hintText: 'Ex.: Pretinho da praça',
+                  prefixIcon: Icon(Icons.badge_outlined),
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Bairro: preenchido pelo GPS (bairros oficiais do IBGE);
+              // o voluntário confere e pode trocar.
+              KeyedSubtree(
+                key: _chaveBairro,
+                child: DropdownButtonFormField<String>(
+                  // A key muda quando o GPS preenche, para o campo se atualizar.
+                  key: ValueKey('bairro-$_bairro'),
+                  initialValue: _bairro,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: 'Bairro',
+                    helperText: _bairroDoGps
+                        ? 'Preenchido pelo GPS — confira'
+                        : 'Escolha o bairro',
+                    prefixIcon: const Icon(Icons.location_on_outlined),
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: [
+                    for (final b in _opcoesBairro)
+                      DropdownMenuItem(value: b, child: Text(b)),
+                  ],
+                  onChanged: (v) => setState(() {
+                    _bairro = v;
+                    _bairroDoGps = false;
+                    _bairroEscolhidoAMao = true;
+                  }),
+                  validator: (v) => v == null ? 'Escolha o bairro' : null,
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Situação do animal: o ponto mais importante para a Comissão.
+              DropdownButtonFormField<SituacaoAnimal>(
+                key: _chaveSituacao,
+                initialValue: _situacao,
                 isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: 'Bairro',
-                  helperText: _bairroDoGps
-                      ? 'Preenchido pelo GPS — confira'
-                      : 'Escolha o bairro',
-                  prefixIcon: const Icon(Icons.location_on_outlined),
-                  border: const OutlineInputBorder(),
+                decoration: const InputDecoration(
+                  labelText: 'Situação do animal',
+                  prefixIcon: Icon(Icons.home_outlined),
+                  border: OutlineInputBorder(),
                 ),
                 items: [
-                  for (final b in _opcoesBairro)
-                    DropdownMenuItem(value: b, child: Text(b)),
+                  for (final s in SituacaoAnimal.values)
+                    DropdownMenuItem(value: s, child: Text(s.rotulo)),
                 ],
-                onChanged: (v) => setState(() {
-                  _bairro = v;
-                  _bairroDoGps = false;
-                  _bairroEscolhidoAMao = true;
-                }),
-                validator: (v) => v == null ? 'Escolha o bairro' : null,
+                onChanged: (v) => setState(() => _situacao = v),
+                validator: (v) => v == null ? 'Escolha a situação' : null,
               ),
-            ),
-            const SizedBox(height: 16),
-
-            // Situação do animal: o ponto mais importante para a Comissão.
-            DropdownButtonFormField<SituacaoAnimal>(
-              key: _chaveSituacao,
-              initialValue: _situacao,
-              isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'Situação do animal',
-                prefixIcon: Icon(Icons.home_outlined),
-                border: OutlineInputBorder(),
-              ),
-              items: [
-                for (final s in SituacaoAnimal.values)
-                  DropdownMenuItem(value: s, child: Text(s.rotulo)),
-              ],
-              onChanged: (v) => setState(() => _situacao = v),
-              validator: (v) => v == null ? 'Escolha a situação' : null,
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<FonteInformacao>(
-              initialValue: _fonte,
-              isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'Essa informação foi...',
-                helperText:
-                    'Ex.: circula solto não quer dizer que foi abandonado',
-                prefixIcon: Icon(Icons.fact_check_outlined),
-                border: OutlineInputBorder(),
-              ),
-              items: [
-                for (final f in FonteInformacao.values)
-                  DropdownMenuItem(value: f, child: Text(f.rotulo)),
-              ],
-              onChanged: (v) => setState(() => _fonte = v!),
-            ),
-            const SizedBox(height: 20),
-
-            const _Titulo('Espécie'),
-            SegmentedButton<Especie>(
-              segments: [
-                for (final e in Especie.values)
-                  ButtonSegment(value: e, label: Text(e.rotulo)),
-              ],
-              selected: {_especie},
-              onSelectionChanged: (s) => setState(() => _especie = s.first),
-            ),
-            const SizedBox(height: 16),
-
-            const _Titulo('Porte'),
-            SegmentedButton<Porte>(
-              segments: [
-                for (final p in Porte.values)
-                  ButtonSegment(value: p, label: Text(p.rotulo)),
-              ],
-              selected: {_porte},
-              onSelectionChanged: (s) => setState(() => _porte = s.first),
-            ),
-            const SizedBox(height: 16),
-
-            const _Titulo('Sexo'),
-            SegmentedButton<Sexo>(
-              segments: [
-                for (final s in Sexo.values)
-                  ButtonSegment(value: s, label: Text(s.rotulo)),
-              ],
-              selected: {_sexo},
-              onSelectionChanged: (s) => setState(() => _sexo = s.first),
-            ),
-            const SizedBox(height: 16),
-
-            DropdownButtonFormField<Idade>(
-              initialValue: _idade,
-              decoration: const InputDecoration(
-                labelText: 'Idade aproximada',
-                prefixIcon: Icon(Icons.cake_outlined),
-                border: OutlineInputBorder(),
-              ),
-              items: [
-                for (final i in Idade.values)
-                  DropdownMenuItem(value: i, child: Text(i.rotulo)),
-              ],
-              onChanged: (v) => setState(() => _idade = v!),
-            ),
-            const SizedBox(height: 16),
-
-            const _Titulo('Castrado?'),
-            SegmentedButton<Castrado>(
-              segments: [
-                for (final c in Castrado.values)
-                  ButtonSegment(value: c, label: Text(c.rotulo)),
-              ],
-              selected: {_castrado},
-              onSelectionChanged: (s) => setState(() => _castrado = s.first),
-            ),
-            const SizedBox(height: 16),
-
-            const _Titulo('Vacinação (se souber)'),
-            SegmentedButton<Vacinacao>(
-              segments: [
-                for (final v in Vacinacao.values)
-                  ButtonSegment(value: v, label: Text(v.rotulo)),
-              ],
-              selected: {_vacinacao},
-              onSelectionChanged: (s) => setState(() => _vacinacao = s.first),
-            ),
-            const SizedBox(height: 20),
-
-            DropdownButtonFormField<Cor>(
-              key: _chaveCor,
-              initialValue: _cor,
-              decoration: const InputDecoration(
-                labelText: 'Cor / pelagem',
-                prefixIcon: Icon(Icons.palette_outlined),
-                border: OutlineInputBorder(),
-              ),
-              items: [
-                for (final c in Cor.values)
-                  DropdownMenuItem(value: c, child: Text(c.rotulo)),
-              ],
-              onChanged: (v) => setState(() => _cor = v),
-              validator: (v) => v == null ? 'Escolha a cor' : null,
-            ),
-            const SizedBox(height: 16),
-
-            TextFormField(
-              controller: _raca,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Raça (deixe vazio se for SRD)',
-                hintText: 'Ex.: Pinscher, Border Collie',
-                prefixIcon: Icon(Icons.pets),
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            DropdownButtonFormField<EstadoSaude>(
-              initialValue: _saude,
-              decoration: const InputDecoration(
-                labelText: 'Condição geral de saúde (aparente)',
-                prefixIcon: Icon(Icons.healing),
-                border: OutlineInputBorder(),
-              ),
-              items: [
-                for (final s in EstadoSaude.values)
-                  DropdownMenuItem(value: s, child: Text(s.rotulo)),
-              ],
-              onChanged: (v) => setState(() => _saude = v!),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: [
-                FilterChip(
-                  label: const Text('Ferimentos'),
-                  selected: _ferimentos,
-                  onSelected: (v) => setState(() => _ferimentos = v),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<FonteInformacao>(
+                initialValue: _fonte,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'Essa informação foi...',
+                  helperText:
+                      'Ex.: circula solto não quer dizer que foi abandonado',
+                  prefixIcon: Icon(Icons.fact_check_outlined),
+                  border: OutlineInputBorder(),
                 ),
-                FilterChip(
-                  label: const Text('Sinais de doença'),
-                  selected: _doenca,
-                  onSelected: (v) => setState(() => _doenca = v),
-                ),
-                FilterChip(
-                  label: const Text('Desnutrição'),
-                  selected: _desnutricao,
-                  onSelected: (v) => setState(() => _desnutricao = v),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            TextFormField(
-              controller: _observacao,
-              maxLines: 3,
-              decoration: const InputDecoration(
-                labelText: 'Observações (opcional)',
-                border: OutlineInputBorder(),
+                items: [
+                  for (final f in FonteInformacao.values)
+                    DropdownMenuItem(value: f, child: Text(f.rotulo)),
+                ],
+                onChanged: (v) => setState(() => _fonte = v!),
               ),
-            ),
-            const SizedBox(height: 24),
+              const SizedBox(height: 20),
 
-            FilledButton.icon(
-              onPressed: _salvar,
-              icon: const Icon(Icons.check),
-              label: const Text('Salvar registro'),
-            ),
-          ],
+              const _Titulo('Espécie'),
+              SegmentedButton<Especie>(
+                segments: [
+                  for (final e in Especie.values)
+                    ButtonSegment(value: e, label: Text(e.rotulo)),
+                ],
+                selected: {_especie},
+                onSelectionChanged: (s) => setState(() => _especie = s.first),
+              ),
+              const SizedBox(height: 16),
+
+              const _Titulo('Porte'),
+              SegmentedButton<Porte>(
+                segments: [
+                  for (final p in Porte.values)
+                    ButtonSegment(value: p, label: Text(p.rotulo)),
+                ],
+                selected: {_porte},
+                onSelectionChanged: (s) => setState(() => _porte = s.first),
+              ),
+              const SizedBox(height: 16),
+
+              const _Titulo('Sexo'),
+              SegmentedButton<Sexo>(
+                segments: [
+                  for (final s in Sexo.values)
+                    ButtonSegment(value: s, label: Text(s.rotulo)),
+                ],
+                selected: {_sexo},
+                onSelectionChanged: (s) => setState(() => _sexo = s.first),
+              ),
+              const SizedBox(height: 16),
+
+              DropdownButtonFormField<Idade>(
+                initialValue: _idade,
+                decoration: const InputDecoration(
+                  labelText: 'Idade aproximada',
+                  prefixIcon: Icon(Icons.cake_outlined),
+                  border: OutlineInputBorder(),
+                ),
+                items: [
+                  for (final i in Idade.values)
+                    DropdownMenuItem(value: i, child: Text(i.rotulo)),
+                ],
+                onChanged: (v) => setState(() => _idade = v!),
+              ),
+              const SizedBox(height: 16),
+
+              const _Titulo('Castrado?'),
+              SegmentedButton<Castrado>(
+                segments: [
+                  for (final c in Castrado.values)
+                    ButtonSegment(value: c, label: Text(c.rotulo)),
+                ],
+                selected: {_castrado},
+                onSelectionChanged: (s) => setState(() => _castrado = s.first),
+              ),
+              const SizedBox(height: 16),
+
+              const _Titulo('Vacinação (se souber)'),
+              SegmentedButton<Vacinacao>(
+                segments: [
+                  for (final v in Vacinacao.values)
+                    ButtonSegment(value: v, label: Text(v.rotulo)),
+                ],
+                selected: {_vacinacao},
+                onSelectionChanged: (s) => setState(() => _vacinacao = s.first),
+              ),
+              const SizedBox(height: 20),
+
+              DropdownButtonFormField<Cor>(
+                key: _chaveCor,
+                initialValue: _cor,
+                decoration: const InputDecoration(
+                  labelText: 'Cor / pelagem',
+                  prefixIcon: Icon(Icons.palette_outlined),
+                  border: OutlineInputBorder(),
+                ),
+                items: [
+                  for (final c in Cor.values)
+                    DropdownMenuItem(value: c, child: Text(c.rotulo)),
+                ],
+                onChanged: (v) => setState(() => _cor = v),
+                validator: (v) => v == null ? 'Escolha a cor' : null,
+              ),
+              const SizedBox(height: 16),
+
+              TextFormField(
+                controller: _raca,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                  labelText: 'Raça (deixe vazio se for SRD)',
+                  hintText: 'Ex.: Pinscher, Border Collie',
+                  prefixIcon: Icon(Icons.pets),
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              DropdownButtonFormField<EstadoSaude>(
+                initialValue: _saude,
+                decoration: const InputDecoration(
+                  labelText: 'Condição geral de saúde (aparente)',
+                  prefixIcon: Icon(Icons.healing),
+                  border: OutlineInputBorder(),
+                ),
+                items: [
+                  for (final s in EstadoSaude.values)
+                    DropdownMenuItem(value: s, child: Text(s.rotulo)),
+                ],
+                onChanged: (v) => setState(() => _saude = v!),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  FilterChip(
+                    label: const Text('Ferimentos'),
+                    selected: _ferimentos,
+                    onSelected: (v) => setState(() => _ferimentos = v),
+                  ),
+                  FilterChip(
+                    label: const Text('Sinais de doença'),
+                    selected: _doenca,
+                    onSelected: (v) => setState(() => _doenca = v),
+                  ),
+                  FilterChip(
+                    label: const Text('Desnutrição'),
+                    selected: _desnutricao,
+                    onSelected: (v) => setState(() => _desnutricao = v),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              TextFormField(
+                controller: _observacao,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Observações (opcional)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              FilledButton.icon(
+                onPressed: _salvar,
+                icon: const Icon(Icons.check),
+                label: const Text('Salvar registro'),
+              ),
+            ],
           ),
         ),
       ),

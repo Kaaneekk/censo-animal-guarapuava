@@ -16,15 +16,18 @@ class RegistrosRepository extends ChangeNotifier {
     _assinatura = _colecao
         .orderBy('dataHora', descending: true)
         .snapshots()
-        .listen(_atualizar, onError: (Object e) {
-      erro = e.toString();
-      notifyListeners();
-    });
+        .listen(
+          _atualizar,
+          onError: (Object e) {
+            erro = e.toString();
+            notifyListeners();
+          },
+        );
   }
 
   final FirebaseFirestore _db;
   late final StreamSubscription<QuerySnapshot<Map<String, dynamic>>>
-      _assinatura;
+  _assinatura;
   final List<RegistroAnimal> _registros = [];
 
   /// Fica true até a primeira resposta do banco.

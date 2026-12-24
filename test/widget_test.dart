@@ -13,34 +13,37 @@ import 'package:censo_animal/screens/home_screen.dart';
 import 'package:censo_animal/models/registro_animal.dart';
 
 RegistroAnimal _gato(String id) => RegistroAnimal(
-      id: id,
-      especie: Especie.gato,
-      porte: Porte.pequeno,
-      sexo: Sexo.femea,
-      castrado: Castrado.sim,
-      cor: Cor.preto,
-      saude: EstadoSaude.bom,
-      situacao: SituacaoAnimal.comunitario,
-      fonte: FonteInformacao.relatada,
-      idade: Idade.adulto,
-      desnutricao: true,
-      bairro: 'Trianon',
-      dataHora: DateTime(2026, 12, 18),
-      nome: 'Frajola',
-      criadoPor: 'voluntario-1',
-      latitude: -25.3935,
-      longitude: -51.4562,
-      precisao: 12,
-    );
+  id: id,
+  especie: Especie.gato,
+  porte: Porte.pequeno,
+  sexo: Sexo.femea,
+  castrado: Castrado.sim,
+  cor: Cor.preto,
+  saude: EstadoSaude.bom,
+  situacao: SituacaoAnimal.comunitario,
+  fonte: FonteInformacao.relatada,
+  idade: Idade.adulto,
+  desnutricao: true,
+  bairro: 'Trianon',
+  dataHora: DateTime(2026, 12, 18),
+  nome: 'Frajola',
+  criadoPor: 'voluntario-1',
+  latitude: -25.3935,
+  longitude: -51.4562,
+  precisao: 12,
+);
 
 void main() {
   // Os testes usam um Firestore falso, em memória, sem internet.
 
-  testWidgets('Tela inicial mostra o total e o botão de cadastro',
-      (tester) async {
+  testWidgets('Tela inicial mostra o total e o botão de cadastro', (
+    tester,
+  ) async {
     final repo = RegistrosRepository(FakeFirebaseFirestore());
     await tester.pumpWidget(
-      CensoAnimalApp(home: HomeScreen(repo: repo, usuarioAtual: 'teste')),
+      CensoAnimalApp(
+        home: HomeScreen(repo: repo, usuarioAtual: 'teste'),
+      ),
     );
     await tester.pump();
 
@@ -112,21 +115,24 @@ void main() {
   });
 
   test('Indicadores do painel: percentuais e resumo por bairro', () {
-    RegistroAnimal r(String bairro, Castrado c, SituacaoAnimal s,
-            {bool ferido = false}) =>
-        RegistroAnimal(
-          id: bairro + c.name + s.name,
-          especie: Especie.cao,
-          porte: Porte.medio,
-          sexo: Sexo.macho,
-          castrado: c,
-          cor: Cor.caramelo,
-          saude: EstadoSaude.bom,
-          ferimentos: ferido,
-          situacao: s,
-          bairro: bairro,
-          dataHora: DateTime(2026, 12, 23),
-        );
+    RegistroAnimal r(
+      String bairro,
+      Castrado c,
+      SituacaoAnimal s, {
+      bool ferido = false,
+    }) => RegistroAnimal(
+      id: bairro + c.name + s.name,
+      especie: Especie.cao,
+      porte: Porte.medio,
+      sexo: Sexo.macho,
+      castrado: c,
+      cor: Cor.caramelo,
+      saude: EstadoSaude.bom,
+      ferimentos: ferido,
+      situacao: s,
+      bairro: bairro,
+      dataHora: DateTime(2026, 12, 23),
+    );
 
     final ind = Indicadores.de([
       r('Centro', Castrado.sim, SituacaoAnimal.comunitario),

@@ -2,7 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 /// Mostrada para quem criou conta mas ainda não foi aprovado pela comissão.
 class AguardandoScreen extends StatelessWidget {
-  const AguardandoScreen({super.key, required this.email, required this.onSair});
+  const AguardandoScreen({
+    super.key,
+    required this.email,
+    required this.onSair,
+  });
 
   final String email;
   final VoidCallback onSair;

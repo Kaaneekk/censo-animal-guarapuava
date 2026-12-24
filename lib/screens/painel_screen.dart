@@ -51,13 +51,20 @@ class PainelScreen extends StatelessWidget {
               ]),
               _Secao('Situação dos animais', [
                 for (final s in SituacaoAnimal.values)
-                  _Barra(s.rotulo, ind.porSituacao[s]!, ind,
-                      destaque: s.vulneravel),
+                  _Barra(
+                    s.rotulo,
+                    ind.porSituacao[s]!,
+                    ind,
+                    destaque: s.vulneravel,
+                  ),
               ]),
               _Secao('Saúde e vacinação', [
-                _Barra('Precisam de atendimento veterinário',
-                    ind.precisamAtendimento, ind,
-                    destaque: true),
+                _Barra(
+                  'Precisam de atendimento veterinário',
+                  ind.precisamAtendimento,
+                  ind,
+                  destaque: true,
+                ),
                 _Barra('Com ferimentos', ind.ferimentos, ind),
                 _Barra('Com sinais de doença', ind.doenca, ind),
                 _Barra('Com desnutrição', ind.desnutricao, ind),
@@ -83,11 +90,15 @@ void _exportarRegistros(BuildContext context, RegistrosRepository repo) {
     gerarCsv(repo.registros),
     'text/csv;charset=utf-8',
   );
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-    content: Text(ok
-        ? 'Planilha baixada: $nome (${repo.total} registros)'
-        : 'Exportação disponível só no navegador por enquanto.'),
-  ));
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(
+        ok
+            ? 'Planilha baixada: $nome (${repo.total} registros)'
+            : 'Exportação disponível só no navegador por enquanto.',
+      ),
+    ),
+  );
 }
 
 class _Secao extends StatelessWidget {
@@ -128,8 +139,10 @@ class _Numeros extends StatelessWidget {
           Expanded(
             child: Column(
               children: [
-                Text('$valor',
-                    style: Theme.of(context).textTheme.headlineMedium),
+                Text(
+                  '$valor',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
                 Text(rotulo),
               ],
             ),
@@ -198,14 +211,16 @@ class _TabelaBairros extends StatelessWidget {
         ],
         rows: [
           for (final b in bairros)
-            DataRow(cells: [
-              DataCell(Text(b.bairro)),
-              DataCell(Text('${b.total}')),
-              DataCell(Text('${b.naoCastrados}')),
-              DataCell(Text('${b.vulneraveis}')),
-              DataCell(Text('${b.comunitarios}')),
-              DataCell(Text('${b.precisamAtendimento}')),
-            ]),
+            DataRow(
+              cells: [
+                DataCell(Text(b.bairro)),
+                DataCell(Text('${b.total}')),
+                DataCell(Text('${b.naoCastrados}')),
+                DataCell(Text('${b.vulneraveis}')),
+                DataCell(Text('${b.comunitarios}')),
+                DataCell(Text('${b.precisamAtendimento}')),
+              ],
+            ),
         ],
       ),
     );

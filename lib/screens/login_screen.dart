@@ -51,13 +51,19 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _entrar() => _executar(() => widget.auth
-      .signInWithEmailAndPassword(
-          email: _email.text.trim(), password: _senha.text));
+  Future<void> _entrar() => _executar(
+    () => widget.auth.signInWithEmailAndPassword(
+      email: _email.text.trim(),
+      password: _senha.text,
+    ),
+  );
 
-  Future<void> _criarConta() => _executar(() => widget.auth
-      .createUserWithEmailAndPassword(
-          email: _email.text.trim(), password: _senha.text));
+  Future<void> _criarConta() => _executar(
+    () => widget.auth.createUserWithEmailAndPassword(
+      email: _email.text.trim(),
+      password: _senha.text,
+    ),
+  );
 
   Future<void> _esqueciSenha() async {
     final email = _email.text.trim();
@@ -68,27 +74,26 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await widget.auth.sendPasswordResetEmail(email: email);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Enviamos um link para $email')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Enviamos um link para $email')));
     } on FirebaseAuthException catch (e) {
       setState(() => _erro = _mensagem(e.code));
     }
   }
 
   static String _mensagem(String codigo) => switch (codigo) {
-        'invalid-credential' ||
-        'wrong-password' ||
-        'user-not-found' =>
-          'E-mail ou senha incorretos.',
-        'email-already-in-use' => 'Já existe uma conta com esse e-mail.',
-        'weak-password' => 'A senha precisa ter pelo menos 6 caracteres.',
-        'invalid-email' => 'E-mail inválido.',
-        'too-many-requests' =>
-          'Muitas tentativas. Espere um pouco e tente de novo.',
-        'network-request-failed' => 'Sem internet. Verifique a conexão.',
-        _ => 'Não foi possível entrar ($codigo).',
-      };
+    'invalid-credential' ||
+    'wrong-password' ||
+    'user-not-found' => 'E-mail ou senha incorretos.',
+    'email-already-in-use' => 'Já existe uma conta com esse e-mail.',
+    'weak-password' => 'A senha precisa ter pelo menos 6 caracteres.',
+    'invalid-email' => 'E-mail inválido.',
+    'too-many-requests' =>
+      'Muitas tentativas. Espere um pouco e tente de novo.',
+    'network-request-failed' => 'Sem internet. Verifique a conexão.',
+    _ => 'Não foi possível entrar ($codigo).',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -145,11 +150,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       prefixIcon: const Icon(Icons.lock_outline),
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
-                        tooltip:
-                            _senhaVisivel ? 'Esconder senha' : 'Mostrar senha',
-                        icon: Icon(_senhaVisivel
-                            ? Icons.visibility_off
-                            : Icons.visibility),
+                        tooltip: _senhaVisivel
+                            ? 'Esconder senha'
+                            : 'Mostrar senha',
+                        icon: Icon(
+                          _senhaVisivel
+                              ? Icons.visibility_off
+                              : Icons.visibility,
+                        ),
                         onPressed: () =>
                             setState(() => _senhaVisivel = !_senhaVisivel),
                       ),
@@ -196,13 +204,15 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: _ocupado
                         ? null
                         : () => setState(() {
-                              _modoCriar = !_modoCriar;
-                              _erro = null;
-                              _confirmacao.clear();
-                            }),
-                    child: Text(_modoCriar
-                        ? 'Já tenho conta: entrar'
-                        : 'Não tem conta? Criar conta'),
+                            _modoCriar = !_modoCriar;
+                            _erro = null;
+                            _confirmacao.clear();
+                          }),
+                    child: Text(
+                      _modoCriar
+                          ? 'Já tenho conta: entrar'
+                          : 'Não tem conta? Criar conta',
+                    ),
                   ),
                   if (!_modoCriar)
                     TextButton(

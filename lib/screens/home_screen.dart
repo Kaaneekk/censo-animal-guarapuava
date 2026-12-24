@@ -1,23 +1,34 @@
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/registros_repository.dart';
+import '../models/papel.dart';
 import '../models/registro_animal.dart';
 import 'cadastro_screen.dart';
 import 'lista_screen.dart';
 import 'mapa_screen.dart';
 import 'painel_screen.dart';
+import 'voluntarios_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.repo,
     required this.usuarioAtual,
+    this.papel = Papel.voluntario,
+    this.db,
     this.onSair,
   });
 
   final RegistrosRepository repo;
   final String usuarioAtual;
+
+  /// Perfil de acesso: define quais botões aparecem.
+  final Papel papel;
+
+  /// Banco (para a tela de voluntários do administrador).
+  final FirebaseFirestore? db;
 
   /// Ação do botão "Sair" (logout).
   final VoidCallback? onSair;
@@ -30,20 +41,33 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Censo Animal Guarapuava'),
         actions: [
-          IconButton(
-            tooltip: 'Mapa do censo',
-            icon: const Icon(Icons.map_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => MapaScreen(repo: repo)),
+          if (papel.gerenciaVoluntarios && db != null)
+            IconButton(
+              tooltip: 'Voluntários',
+              icon: const Icon(Icons.group),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      VoluntariosScreen(db: db!, usuarioAtual: usuarioAtual),
+                ),
+              ),
             ),
-          ),
-          IconButton(
-            tooltip: 'Painel da Comissão',
-            icon: const Icon(Icons.insights),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => PainelScreen(repo: repo)),
+          if (papel.vePainel)
+            IconButton(
+              tooltip: 'Mapa do censo',
+              icon: const Icon(Icons.map_outlined),
+              onPressed: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => MapaScreen(repo: repo))),
             ),
-          ),
+          if (papel.vePainel)
+            IconButton(
+              tooltip: 'Painel da Comissão',
+              icon: const Icon(Icons.insights),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => PainelScreen(repo: repo)),
+              ),
+            ),
           if (onSair != null)
             IconButton(
               tooltip: 'Sair',
@@ -53,9 +77,12 @@ class HomeScreen extends StatelessWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute(builder: (_) => CadastroScreen(repo: repo, usuarioAtual: usuarioAtual))),
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) =>
+                CadastroScreen(repo: repo, usuarioAtual: usuarioAtual),
+          ),
+        ),
         icon: const Icon(Icons.add_a_photo),
         label: const Text('Cadastrar animal'),
       ),

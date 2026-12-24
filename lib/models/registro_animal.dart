@@ -193,10 +193,10 @@ class RegistroAnimal {
 
   /// Problemas de saúde marcados, em texto (ex.: "Ferimentos, Desnutrição").
   List<String> get problemasSaude => [
-        if (ferimentos) 'Ferimentos',
-        if (doenca) 'Doença',
-        if (desnutricao) 'Desnutrição',
-      ];
+    if (ferimentos) 'Ferimentos',
+    if (doenca) 'Doença',
+    if (desnutricao) 'Desnutrição',
+  ];
 
   /// Precisa de atendimento veterinário (para o painel e o mapa).
   bool get precisaAtendimento =>
@@ -205,31 +205,31 @@ class RegistroAnimal {
   /// Converte para o formato salvo no Firestore.
   /// Os enums são salvos pelo nome (ex.: 'cao'), que não muda se o rótulo mudar.
   Map<String, dynamic> toMap() => {
-        'especie': especie.name,
-        'porte': porte.name,
-        'sexo': sexo.name,
-        'idade': idade.name,
-        'castrado': castrado.name,
-        'vacinacao': vacinacao.name,
-        'cor': cor.name,
-        'raca': raca,
-        'saude': saude.name,
-        'ferimentos': ferimentos,
-        'doenca': doenca,
-        'desnutricao': desnutricao,
-        'situacao': situacao.name,
-        'fonte': fonte.name,
-        'bairro': bairro,
-        'dataHora': Timestamp.fromDate(dataHora),
-        'observacao': observacao,
-        'nome': nome,
-        'criadoPor': criadoPor,
-        'local': temLocalizacao ? GeoPoint(latitude!, longitude!) : null,
-        'precisao': precisao,
-        // Provisório: a foto vai junto no documento (limite de 1 MB).
-        // Na sprint 2 ela passa para o Cloud Storage.
-        'foto': foto == null ? null : Blob(foto!),
-      };
+    'especie': especie.name,
+    'porte': porte.name,
+    'sexo': sexo.name,
+    'idade': idade.name,
+    'castrado': castrado.name,
+    'vacinacao': vacinacao.name,
+    'cor': cor.name,
+    'raca': raca,
+    'saude': saude.name,
+    'ferimentos': ferimentos,
+    'doenca': doenca,
+    'desnutricao': desnutricao,
+    'situacao': situacao.name,
+    'fonte': fonte.name,
+    'bairro': bairro,
+    'dataHora': Timestamp.fromDate(dataHora),
+    'observacao': observacao,
+    'nome': nome,
+    'criadoPor': criadoPor,
+    'local': temLocalizacao ? GeoPoint(latitude!, longitude!) : null,
+    'precisao': precisao,
+    // Provisório: a foto vai junto no documento (limite de 1 MB).
+    // Na sprint 2 ela passa para o Cloud Storage.
+    'foto': foto == null ? null : Blob(foto!),
+  };
 
   /// Monta o registro a partir de um documento do Firestore.
   /// Tolerante: registros antigos (sem os campos novos) ganham valores padrão.
@@ -248,10 +248,16 @@ class RegistroAnimal {
         ferimentos: m['ferimentos'] == true,
         doenca: m['doenca'] == true,
         desnutricao: m['desnutricao'] == true,
-        situacao: _enum(SituacaoAnimal.values, m['situacao'],
-            SituacaoAnimal.semTutor),
-        fonte: _enum(FonteInformacao.values, m['fonte'],
-            FonteInformacao.observada),
+        situacao: _enum(
+          SituacaoAnimal.values,
+          m['situacao'],
+          SituacaoAnimal.semTutor,
+        ),
+        fonte: _enum(
+          FonteInformacao.values,
+          m['fonte'],
+          FonteInformacao.observada,
+        ),
         bairro: (m['bairro'] as String?) ?? '',
         dataHora: (m['dataHora'] as Timestamp).toDate(),
         observacao: (m['observacao'] as String?) ?? '',

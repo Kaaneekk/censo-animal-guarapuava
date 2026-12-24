@@ -18,9 +18,9 @@ class DetalhesScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(r.nome.isNotEmpty
-            ? r.nome
-            : '${r.especie.rotulo} · ${r.cor.rotulo}'),
+        title: Text(
+          r.nome.isNotEmpty ? r.nome : '${r.especie.rotulo} · ${r.cor.rotulo}',
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -34,9 +34,7 @@ class DetalhesScreen extends StatelessWidget {
             ),
             child: r.foto != null
                 ? Image.memory(r.foto!, fit: BoxFit.contain)
-                : Center(
-                    child: FaIcon(iconeDaEspecie(r.especie), size: 64),
-                  ),
+                : Center(child: FaIcon(iconeDaEspecie(r.especie), size: 64)),
           ),
           const SizedBox(height: 16),
           if (r.temLocalizacao) ...[

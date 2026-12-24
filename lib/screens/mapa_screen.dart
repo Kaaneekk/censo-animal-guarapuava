@@ -9,13 +9,13 @@ import 'detalhes_screen.dart';
 
 /// Cor de cada situação no mapa (vermelho = vulnerável).
 Color corDaSituacao(SituacaoAnimal s) => switch (s) {
-      SituacaoAnimal.abandono => const Color(0xFFC62828),
-      SituacaoAnimal.semTutor => const Color(0xFFEF6C00),
-      SituacaoAnimal.comunitario => const Color(0xFFF9A825),
-      SituacaoAnimal.comTutor => const Color(0xFF2E7D32),
-      SituacaoAnimal.acolhidoOng => const Color(0xFF1565C0),
-      SituacaoAnimal.larTemporario => const Color(0xFF6A1B9A),
-    };
+  SituacaoAnimal.abandono => const Color(0xFFC62828),
+  SituacaoAnimal.semTutor => const Color(0xFFEF6C00),
+  SituacaoAnimal.comunitario => const Color(0xFFF9A825),
+  SituacaoAnimal.comTutor => const Color(0xFF2E7D32),
+  SituacaoAnimal.acolhidoOng => const Color(0xFF1565C0),
+  SituacaoAnimal.larTemporario => const Color(0xFF6A1B9A),
+};
 
 enum _Filtro {
   todos('Todos'),
@@ -27,11 +27,11 @@ enum _Filtro {
   final String rotulo;
 
   bool aceita(RegistroAnimal r) => switch (this) {
-        todos => true,
-        vulneraveis => r.situacao.vulneravel,
-        atendimento => r.precisaAtendimento,
-        naoCastrados => r.castrado == Castrado.nao,
-      };
+    todos => true,
+    vulneraveis => r.situacao.vulneravel,
+    atendimento => r.precisaAtendimento,
+    naoCastrados => r.castrado == Castrado.nao,
+  };
 }
 
 /// Mapa de vulnerabilidade (item 3 do documento da Comissão):
@@ -121,7 +121,9 @@ class _MapaScreenState extends State<MapaScreen> {
                                     LatLng(lat, lng),
                                 ],
                                 color: _corDoBairro(
-                                    porBairro[nome] ?? 0, maximo),
+                                  porBairro[nome] ?? 0,
+                                  maximo,
+                                ),
                                 borderColor: Colors.black45,
                                 borderStrokeWidth: 1,
                               ),
@@ -146,7 +148,9 @@ class _MapaScreenState extends State<MapaScreen> {
                                       color: corDaSituacao(r.situacao),
                                       shape: BoxShape.circle,
                                       border: Border.all(
-                                          color: Colors.white, width: 2),
+                                        color: Colors.white,
+                                        width: 2,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -159,10 +163,16 @@ class _MapaScreenState extends State<MapaScreen> {
                             color: Colors.white70,
                             child: Padding(
                               padding: EdgeInsets.symmetric(
-                                  horizontal: 4, vertical: 1),
-                              child: Text('© OpenStreetMap · Bairros: IBGE',
-                                  style: TextStyle(
-                                      fontSize: 10, color: Colors.black87)),
+                                horizontal: 4,
+                                vertical: 1,
+                              ),
+                              child: Text(
+                                '© OpenStreetMap · Bairros: IBGE',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: Colors.black87,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -209,7 +219,9 @@ class _Legenda extends StatelessWidget {
                     width: 10,
                     height: 10,
                     decoration: BoxDecoration(
-                        color: corDaSituacao(s), shape: BoxShape.circle),
+                      color: corDaSituacao(s),
+                      shape: BoxShape.circle,
+                    ),
                   ),
                   const SizedBox(width: 6),
                   Text(s.rotulo, style: const TextStyle(fontSize: 11)),
