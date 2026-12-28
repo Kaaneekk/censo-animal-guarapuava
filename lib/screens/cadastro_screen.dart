@@ -13,9 +13,13 @@ class CadastroScreen extends StatefulWidget {
     super.key,
     required this.repo,
     required this.usuarioAtual,
+    this.existente,
   });
 
   final RegistrosRepository repo;
+
+  /// Se informado, a tela abre para CORRIGIR este registro.
+  final RegistroAnimal? existente;
 
   /// uid do voluntário logado (vai junto no registro).
   final String usuarioAtual;
@@ -26,43 +30,49 @@ class CadastroScreen extends StatefulWidget {
 
 class _CadastroScreenState extends State<CadastroScreen> {
   final _form = GlobalKey<FormState>();
-  final _observacao = TextEditingController();
-  final _nome = TextEditingController();
-  final _raca = TextEditingController();
+  RegistroAnimal? get _e => widget.existente;
+  bool get _editando => _e != null;
+
+  late final _observacao = TextEditingController(text: _e?.observacao);
+  late final _nome = TextEditingController(text: _e?.nome);
+  late final _raca = TextEditingController(text: _e?.raca);
 
   // Chaves para rolar a tela até o campo obrigatório que faltou.
   final _chaveBairro = GlobalKey();
   final _chaveSituacao = GlobalKey();
   final _chaveCor = GlobalKey();
 
-  Especie _especie = Especie.cao;
-  Porte _porte = Porte.medio;
-  Sexo _sexo = Sexo.naoIdentificado;
-  Castrado _castrado = Castrado.naoSei;
-  Cor? _cor;
-  Idade _idade = Idade.naoSei;
-  Vacinacao _vacinacao = Vacinacao.naoSei;
-  EstadoSaude _saude = EstadoSaude.bom;
-  bool _ferimentos = false;
-  bool _doenca = false;
-  bool _desnutricao = false;
+  late Especie _especie = _e?.especie ?? Especie.cao;
+  late Porte _porte = _e?.porte ?? Porte.medio;
+  late Sexo _sexo = _e?.sexo ?? Sexo.naoIdentificado;
+  late Castrado _castrado = _e?.castrado ?? Castrado.naoSei;
+  late Cor? _cor = _e?.cor;
+  late Idade _idade = _e?.idade ?? Idade.naoSei;
+  late Vacinacao _vacinacao = _e?.vacinacao ?? Vacinacao.naoSei;
+  late EstadoSaude _saude = _e?.saude ?? EstadoSaude.bom;
+  late bool _ferimentos = _e?.ferimentos ?? false;
+  late bool _doenca = _e?.doenca ?? false;
+  late bool _desnutricao = _e?.desnutricao ?? false;
 
   /// Obrigatória e sem valor padrão: o voluntário precisa escolher.
-  SituacaoAnimal? _situacao;
-  FonteInformacao _fonte = FonteInformacao.observada;
+  late SituacaoAnimal? _situacao = _e?.situacao;
+  late FonteInformacao _fonte = _e?.fonte ?? FonteInformacao.observada;
   late final List<String> _opcoesBairro = [
     ...Bairros.oficiais.nomes,
     Bairros.foraDaArea,
   ];
 
   /// Começa com o último bairro usado (se ele existir na lista oficial).
-  late String? _bairro = _opcoesBairro.contains(widget.repo.ultimoBairro)
-      ? widget.repo.ultimoBairro
-      : null;
+  /// Na edição, mantém o bairro do registro.
+  late String? _bairro = _editando
+      ? (_opcoesBairro.contains(_e!.bairro) ? _e!.bairro : null)
+      : (_opcoesBairro.contains(widget.repo.ultimoBairro)
+            ? widget.repo.ultimoBairro
+            : null);
 
   /// true quando o bairro veio do GPS; false quando o voluntário escolheu.
   bool _bairroDoGps = false;
-  bool _bairroEscolhidoAMao = false;
+  late bool _bairroEscolhidoAMao = _editando;
 
   /// Localização GPS: null enquanto busca.
   ResultadoLocalizacao? _local;
@@ -70,7 +80,16 @@ class _CadastroScreenState extends State<CadastroScreen> {
   @override
   void initState() {
     super.initState();
-    _buscarLocalizacao(); // já começa a buscar ao abrir o cadastro
+    if (_editando) {
+      // Na correção, mantém a localização original (o coordenador pode
+      // estar em outro lugar). O botão "Atualizar" ainda funciona.
+      final e = _e!;
+      _local = e.temLocalizacao
+          ? ResultadoLocalizacao.ok(e.latitude!, e.longitude!, e.precisao ?? 0)
+          : const ResultadoLocalizacao.falha('Registro sem localização.');
+    } else {
+      _buscarLocalizacao(); // já começa a buscar ao abrir o cadastro
+    }
   }
 
   Future<void> _buscarLocalizacao() async {
@@ -90,7 +109,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
     });
   }
 
-  Uint8List? _foto;
+  late Uint8List? _foto = _e?.foto;
 
   Future<void> _escolherFoto(ImageSource origem) async {
     final arquivo = await ImagePicker().pickImage(
@@ -134,38 +153,52 @@ class _CadastroScreenState extends State<CadastroScreen> {
     }
     widget.repo.ultimoBairro = _bairro;
 
-    widget.repo.adicionar(
-      RegistroAnimal(
-        id: widget.repo.novoId(),
-        especie: _especie,
-        porte: _porte,
-        sexo: _sexo,
-        castrado: _castrado,
-        cor: _cor!,
-        saude: _saude,
-        situacao: _situacao!,
-        fonte: _fonte,
-        idade: _idade,
-        raca: _raca.text.trim(),
-        vacinacao: _vacinacao,
-        ferimentos: _ferimentos,
-        doenca: _doenca,
-        desnutricao: _desnutricao,
-        bairro: _bairro!,
-        dataHora: DateTime.now(),
-        observacao: _observacao.text.trim(),
-        nome: _nome.text.trim(),
-        criadoPor: widget.usuarioAtual,
-        latitude: _local?.latitude,
-        longitude: _local?.longitude,
-        precisao: _local?.precisao,
-        foto: _foto,
-      ),
+    final registro = RegistroAnimal(
+      id: _e?.id ?? widget.repo.novoId(),
+      especie: _especie,
+      porte: _porte,
+      sexo: _sexo,
+      castrado: _castrado,
+      cor: _cor!,
+      saude: _saude,
+      situacao: _situacao!,
+      fonte: _fonte,
+      idade: _idade,
+      raca: _raca.text.trim(),
+      vacinacao: _vacinacao,
+      ferimentos: _ferimentos,
+      doenca: _doenca,
+      desnutricao: _desnutricao,
+      bairro: _bairro!,
+      // Na correção, mantém a data e o autor originais.
+      dataHora: _e?.dataHora ?? DateTime.now(),
+      observacao: _observacao.text.trim(),
+      nome: _nome.text.trim(),
+      criadoPor: _e?.criadoPor ?? widget.usuarioAtual,
+      latitude: _local?.latitude,
+      longitude: _local?.longitude,
+      precisao: _local?.precisao,
+      foto: _foto,
     );
+    if (_editando) {
+      // Se o servidor recusar (ex.: sem permissão), avisa em vez de falhar calado.
+      final mensageiro = ScaffoldMessenger.of(context);
+      widget.repo.atualizar(registro).catchError((Object e) {
+        mensageiro.showSnackBar(
+          SnackBar(content: Text('A correção não foi salva: $e')),
+        );
+      });
+    } else {
+      widget.repo.adicionar(registro);
+    }
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('${_especie.rotulo} registrado no bairro $_bairro'),
+        content: Text(
+          _editando
+              ? 'Registro corrigido'
+              : '${_especie.rotulo} registrado no bairro $_bairro',
+        ),
       ),
     );
     Navigator.of(context).pop();
@@ -176,7 +209,9 @@ class _CadastroScreenState extends State<CadastroScreen> {
     final cores = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Cadastrar animal')),
+      appBar: AppBar(
+        title: Text(_editando ? 'Corrigir registro' : 'Cadastrar animal'),
+      ),
       body: Form(
         key: _form,
         // SingleChildScrollView (e não ListView) para todos os campos
@@ -459,7 +494,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
               FilledButton.icon(
                 onPressed: _salvar,
                 icon: const Icon(Icons.check),
-                label: const Text('Salvar registro'),
+                label: Text(_editando ? 'Salvar correção' : 'Salvar registro'),
               ),
             ],
           ),

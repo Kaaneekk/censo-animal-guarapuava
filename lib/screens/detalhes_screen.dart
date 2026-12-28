@@ -1,19 +1,59 @@
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/registros_repository.dart';
 import '../models/registro_animal.dart';
 import '../widgets/icone_especie.dart';
 import '../widgets/mapa_ponto.dart';
+import 'cadastro_screen.dart';
 
 /// Mostra todos os dados de um animal registrado.
 class DetalhesScreen extends StatelessWidget {
-  const DetalhesScreen({super.key, required this.registro});
+  const DetalhesScreen({super.key, required this.registro, required this.repo});
 
   final RegistroAnimal registro;
+  final RegistrosRepository repo;
 
   @override
   Widget build(BuildContext context) {
-    final r = registro;
+    // Escuta o repositório para mostrar a versão mais nova (depois de corrigir).
+    return ListenableBuilder(
+      listenable: repo,
+      builder: (context, _) =>
+          _conteudo(context, repo.porId(registro.id) ?? registro),
+    );
+  }
+
+  Future<void> _apagar(BuildContext context, RegistroAnimal r) async {
+    final confirmou = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Apagar registro?'),
+        content: const Text('Essa ação não pode ser desfeita.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Apagar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmou != true || !context.mounted) return;
+    final mensageiro = ScaffoldMessenger.of(context);
+    repo.apagar(r.id).catchError((Object e) {
+      mensageiro.showSnackBar(
+        SnackBar(content: Text('O registro não foi apagado: $e')),
+      );
+    });
+    Navigator.of(context).pop();
+    mensageiro.showSnackBar(const SnackBar(content: Text('Registro apagado')));
+  }
+
+  Widget _conteudo(BuildContext context, RegistroAnimal r) {
     final cores = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -21,6 +61,28 @@ class DetalhesScreen extends StatelessWidget {
         title: Text(
           r.nome.isNotEmpty ? r.nome : '${r.especie.rotulo} · ${r.cor.rotulo}',
         ),
+        actions: [
+          if (repo.podeEditar) ...[
+            IconButton(
+              tooltip: 'Corrigir',
+              icon: const Icon(Icons.edit),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => CadastroScreen(
+                    repo: repo,
+                    usuarioAtual: repo.usuarioAtual,
+                    existente: r,
+                  ),
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Apagar',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () => _apagar(context, r),
+            ),
+          ],
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),

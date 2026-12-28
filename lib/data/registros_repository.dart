@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/papel.dart';
 import '../models/registro_animal.dart';
 
 /// Registros do censo, salvos no Cloud Firestore (coleção `registros`).
@@ -39,6 +40,13 @@ class RegistrosRepository extends ChangeNotifier {
   /// Último bairro usado no cadastro. Na rua o voluntário registra vários
   /// animais seguidos no mesmo bairro (até o GPS preencher sozinho).
   String? ultimoBairro;
+
+  /// Quem está usando o app (definido pelo portão de login).
+  String usuarioAtual = '';
+  Papel papel = Papel.voluntario;
+
+  /// Coordenadores e administradores podem corrigir e apagar registros.
+  bool get podeEditar => papel.vePainel;
 
   CollectionReference<Map<String, dynamic>> get _colecao =>
       _db.collection('registros');
@@ -80,6 +88,26 @@ class RegistrosRepository extends ChangeNotifier {
   void adicionar(RegistroAnimal registro) {
     unawaited(_colecao.doc(registro.id).set(registro.toMap()));
   }
+
+  /// Registro atual pelo id (null se foi apagado).
+  RegistroAnimal? porId(String id) {
+    for (final r in _registros) {
+      if (r.id == id) return r;
+    }
+    return null;
+  }
+
+  /// Corrige um registro (coordenador). Guarda quem corrigiu e quando.
+  /// Devolve um Future para a tela poder avisar se o servidor recusar.
+  Future<void> atualizar(RegistroAnimal registro) =>
+      _colecao.doc(registro.id).set({
+        ...registro.toMap(),
+        'editadoPor': usuarioAtual,
+        'editadoEm': FieldValue.serverTimestamp(),
+      });
+
+  /// Apaga um registro (coordenador).
+  Future<void> apagar(String id) => _colecao.doc(id).delete();
 
   /// Gera um id novo de documento (funciona offline).
   String novoId() => _colecao.doc().id;

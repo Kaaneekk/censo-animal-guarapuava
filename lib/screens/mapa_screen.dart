@@ -139,8 +139,10 @@ class _MapaScreenState extends State<MapaScreen> {
                                 child: GestureDetector(
                                   onTap: () => Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (_) =>
-                                          DetalhesScreen(registro: r),
+                                      builder: (_) => DetalhesScreen(
+                                        registro: r,
+                                        repo: widget.repo,
+                                      ),
                                     ),
                                   ),
                                   child: Container(

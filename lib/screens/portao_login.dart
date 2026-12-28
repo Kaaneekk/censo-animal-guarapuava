@@ -135,6 +135,9 @@ class _AppDoUsuarioState extends State<_AppDoUsuario> {
 
   @override
   Widget build(BuildContext context) {
+    _repo
+      ..usuarioAtual = widget.uid
+      ..papel = widget.papel;
     return HomeScreen(
       repo: _repo,
       usuarioAtual: widget.uid,

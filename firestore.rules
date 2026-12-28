@@ -27,6 +27,10 @@ service cloud.firestore {
       return voluntarioAprovado() && papel() == 'admin';
     }
 
+    function ehCoordenador() {
+      return voluntarioAprovado() && papel() in ['coordenador', 'admin'];
+    }
+
     match /voluntarios/{uid} {
       // Cada um vê o próprio cadastro; o administrador vê todos.
       allow read: if request.auth != null
@@ -60,8 +64,15 @@ service cloud.firestore {
         && request.resource.data.bairro is string
         && request.resource.data.especie in ['cao', 'gato'];
 
-      // Por enquanto ninguém edita nem apaga pelo app.
-      allow update, delete: if false;
+      // Coordenadores corrigem registros, sem trocar o autor nem a espécie inválida.
+      allow update: if ehCoordenador()
+        // get(...) porque registros antigos (antes do login) não têm o campo.
+        && request.resource.data.get('criadoPor', '') == resource.data.get('criadoPor', '')
+        && request.resource.data.editadoPor == request.auth.uid
+        && request.resource.data.especie in ['cao', 'gato'];
+
+      // Coordenadores podem apagar (ex.: cadastro errado ou de teste).
+      allow delete: if ehCoordenador();
     }
 
     // Qualquer outra coleção fica fechada.

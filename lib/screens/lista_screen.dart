@@ -57,7 +57,7 @@ class ListaScreen extends StatelessWidget {
                 isThreeLine: true,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => DetalhesScreen(registro: r),
+                    builder: (_) => DetalhesScreen(registro: r, repo: repo),
                   ),
                 ),
                 trailing: r.precisaAtendimento

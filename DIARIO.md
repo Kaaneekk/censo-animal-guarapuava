@@ -99,3 +99,10 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Perfis de acesso (pedido da Comissão): voluntário (cadastra), coordenador (também vê painel e mapa) e administrador (também aprova voluntários e define perfis). Campo `papel` em `voluntarios/{uid}`.
 - Tela "Voluntários" para o administrador: pendentes primeiro, interruptor de aprovação e escolha do perfil. Ninguém altera o próprio acesso.
 - Regras do Firestore atualizadas: só o administrador lê todos os cadastros e altera apenas `aprovado` e `papel`; ninguém cria o próprio cadastro já com perfil.
+
+## 28/12/2026 (17h37–)
+- Prof. Helton e Elci (comissão) aprovados como coordenadores pelo app (24/12). Retorno do prof. Helton: "Cara, como ficou bom o app. Parabéns pelo seu trabalho".
+- Corrigir e apagar registros (coordenadores e administradores): botões nos detalhes; a correção reaproveita a tela de cadastro já preenchida, mantém data, autor e localização originais e registra quem corrigiu e quando (`editadoPor`, `editadoEm`). Apagar pede confirmação.
+- Detalhes passaram a acompanhar o repositório (mostram a versão corrigida na hora).
+- Regras do Firestore: update/delete só para coordenador ou administrador; o autor do registro não pode ser trocado.
+- Bug no teste: correção não salvava. Causa provável: registros antigos (de antes do login) não têm o campo `criadoPor`, e a regra comparava esse campo. Regra ajustada com `get('criadoPor', '')`. Correção e exclusão agora avisam na tela se o servidor recusar (antes falhavam sem aviso).
