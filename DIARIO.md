@@ -106,3 +106,4 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Detalhes passaram a acompanhar o repositório (mostram a versão corrigida na hora).
 - Regras do Firestore: update/delete só para coordenador ou administrador; o autor do registro não pode ser trocado.
 - Bug no teste: correção não salvava. Causa provável: registros antigos (de antes do login) não têm o campo `criadoPor`, e a regra comparava esse campo. Regra ajustada com `get('criadoPor', '')`. Correção e exclusão agora avisam na tela se o servidor recusar (antes falhavam sem aviso).
+- Aviso de privacidade (LGPD) no primeiro acesso: o que o app registra, o que não registra (dados de tutores), quem usa os dados e segurança. O aceite fica salvo no cadastro do voluntário (`privacidadeAceitaEm`); regra permite ao próprio voluntário gravar só esse campo.

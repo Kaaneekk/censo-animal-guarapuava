@@ -51,6 +51,12 @@ service cloud.firestore {
         && request.resource.data.get('papel', 'voluntario')
              in ['voluntario', 'coordenador', 'admin'];
 
+      // O próprio voluntário registra o aceite do aviso de privacidade (LGPD).
+      allow update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['privacidadeAceitaEm']);
+
       allow delete: if false;
     }
 

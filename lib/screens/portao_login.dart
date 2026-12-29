@@ -7,6 +7,7 @@ import '../models/papel.dart';
 import 'aguardando_screen.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
+import 'privacidade_screen.dart';
 
 /// "Portão" do app, em duas etapas:
 /// 1. sem login → tela de entrada;
@@ -87,7 +88,20 @@ class _VerificaAprovacaoState extends State<_VerificaAprovacao> {
       stream: _doc.snapshots(),
       builder: (context, snap) {
         if (!snap.hasData) return const _Carregando();
-        final aprovado = snap.data!.data()?['aprovado'] == true;
+        final dados = snap.data!.data();
+        if (dados == null) return const _Carregando(); // criando o cadastro
+
+        // 1º acesso: aviso de privacidade (LGPD). O aceite fica registrado.
+        if (dados['privacidadeAceitaEm'] == null) {
+          return PrivacidadeScreen(
+            onAceitar: () => _doc.update({
+              'privacidadeAceitaEm': FieldValue.serverTimestamp(),
+            }),
+            onSair: widget.auth.signOut,
+          );
+        }
+
+        final aprovado = dados['aprovado'] == true;
         if (!aprovado) {
           return AguardandoScreen(
             email: widget.usuario.email ?? '',
