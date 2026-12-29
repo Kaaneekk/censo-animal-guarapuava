@@ -100,7 +100,7 @@ No título de cada dia vai o horário de início e fim do trabalho.
 - Tela "Voluntários" para o administrador: pendentes primeiro, interruptor de aprovação e escolha do perfil. Ninguém altera o próprio acesso.
 - Regras do Firestore atualizadas: só o administrador lê todos os cadastros e altera apenas `aprovado` e `papel`; ninguém cria o próprio cadastro já com perfil.
 
-## 28/12/2026 (17h37–)
+## 28/12/2026 (17h37–22h35, pausa de ~1h para jantar) — recesso: confirmar com o prof. Giovane se conta
 - Prof. Helton e Elci (comissão) aprovados como coordenadores pelo app (24/12). Retorno do prof. Helton: "Cara, como ficou bom o app. Parabéns pelo seu trabalho".
 - Corrigir e apagar registros (coordenadores e administradores): botões nos detalhes; a correção reaproveita a tela de cadastro já preenchida, mantém data, autor e localização originais e registra quem corrigiu e quando (`editadoPor`, `editadoEm`). Apagar pede confirmação.
 - Detalhes passaram a acompanhar o repositório (mostram a versão corrigida na hora).
